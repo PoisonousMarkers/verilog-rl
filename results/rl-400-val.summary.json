@@ -1,0 +1,21 @@
+{
+  "tag": "rl-400-val",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/checkpoint-400",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.6165,
+  "pass@5": 0.7216,
+  "status_counts": {
+    "pass": 299,
+    "fail": 153,
+    "compile_error": 29,
+    "timeout": 1,
+    "no_code": 3
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.013,
+  "generation_seconds": 60.8
+}
