@@ -110,6 +110,12 @@ def make_opt_reward_fn(workers: int = 8, bonus_weight: float = 0.5, rank_amount:
     running totals (smaller samples, bonuses paid, bonuses denied by reason) go to counts_file and the log."""
     pool = ThreadPoolExecutor(max_workers=workers)
     counts = {"samples": 0, "passed": 0, "smaller": 0, "bonus_paid": 0, "bonus_denied": 0, "denied_by": {}}
+    # Training restarts at every periodic eval: keep counting from where the last session stopped.
+    if counts_file and Path(counts_file).exists():
+        try:
+            counts.update(json.loads(Path(counts_file).read_text()))
+        except (OSError, ValueError):
+            pass
     lock = threading.Lock()
 
     def log_denied(pid, ref_size, r):
