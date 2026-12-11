@@ -1,0 +1,81 @@
+# RL training data
+
+Verilog problems for GRPO, in the same format as the VerilogEval v2 harness in `vrl/`:
+a spec that asks for `module TopModule`, a reference solution `module RefModule`, and a testbench
+whose top module `tb` instantiates both and prints `Mismatches: N in M samples`.
+No VerilogEval or RTLLM problem is in it (see Decontamination).
+
+## Files (in `data/`)
+
+| File | Rows | Use |
+|---|---|---|
+| `train_rl.jsonl` | __TRAIN__ | `scripts/grpo_train.py --data data/train_rl.jsonl` |
+| `val_rl.jsonl` | __VAL__ | held-out problems from the same pool, for watching reward during training |
+| `train_sft.jsonl` | __TRAIN__ | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
+| `dataset_stats.json` | | counts by source, difficulty and every drop reason |
+
+RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs + FFs of the reference, as
+`vrl/synth.py` measures it; 0 if Yosys could not map it), plus `id`, `source`, `difficulty`
+(`easy`/`medium`/`hard`), `kind` (`comb`/`seq`), `ref_synth` (full Yosys counts) and `samples`.
+`grpo_train.py` reads only the first four.
+
+__SUMMARY__
+
+## Sources and licenses
+
+| Source | License | What we take |
+|---|---|---|
+| [CodeV-R1 dataset](https://huggingface.co/datasets/zhuyaoyu/CodeV-R1-dataset), RL split (3.1K) | CC-BY-SA-4.0 | spec + the original GitHub reference code. CodeV-R1 kept only problems where DeepSeek-R1 wrote code equivalent to that reference, so spec and reference agree. |
+| [VeriThoughts](https://huggingface.co/datasets/wilyub/VeriThoughtsTrainSet) train set (20K rows, 10K verified) | MIT | question + ground-truth module, only rows marked `verified` (a generated answer was formally proven equivalent to the ground truth). |
+
+Rows derived from CodeV-R1 are CC-BY-SA-4.0 (share-alike): if this data is republished, publish it under the
+same license with attribution. The CodeV-R1 SFT split (87K) was not used: its code is DeepSeek-R1 output that
+was never checked against the original, so a wrong reference would teach wrong behaviour.
+
+## Pipeline (`dataset/build.py`)
+
+1. **Load** both sources; strip answer-format boilerplate from the questions and comments from the code.
+2. **Cheap filters**: reference 60 to 2,400 characters (~800 tokens), spec at most 2,200 characters
+   including the interface list (~600 tokens, under the 768-token prompt budget), exact duplicates
+   (normalised code or question) removed, top module must be unambiguous.
+3. **Decontamination** (`dataset/decontam.py`) against VerilogEval v2 (spec-to-rtl and completion),
+   VerilogEval v1 (human and machine descriptions) and RTLLM v1.1 / v2.0:
+   * text: shares >= 3 rare word 8-grams with a benchmark description (or >= 25% of them),
+   * code: code-token 6-gram Jaccard >= 0.5 with a benchmark reference,
+   * name: top module named like an RTLLM task with >= 50% of its port names, HDLBits' `top_module`,
+     or any mention of HDLBits / VerilogEval / RTLLM,
+   * behaviour: same interface as a VerilogEval problem *and* passes that problem's official testbench,
+   * interface: identical port list to an RTLLM design.
+4. **Build and verify each problem** (`dataset/problem.py`, `dataset/tbgen.py`):
+   * top renamed to `RefModule`, other modules suffixed `_ref` so a candidate can reuse their names;
+   * Yosys (`proc; flatten`) reads the interface; the clock comes from the flip-flops' clock pins and
+     asynchronous resets from `$adff` cells; synchronous resets are guessed from port names;
+     multi-clock, derived-clock, latch, inout and set/reset-flop designs are dropped;
+   * a testbench is generated: combinational designs get every input combination up to 12 input bits,
+     otherwise 1,500 random vectors; sequential designs get 3 reset cycles then 1,000 random cycles with
+     occasional reset pulses, compared after each input change and each rising edge; outputs where the
+     reference is X are don't-care, as in VerilogEval;
+   * the reference must pass its own testbench through `vrl/sim.py` (same iverilog flags and pass rule as
+     training), and constant-0 and constant-1 stubs must fail (drops designs whose outputs never move);
+   * Yosys `synth_xilinx` gives `ref_size`; references above 3,000 LUT+FF are dropped.
+5. **Near-duplicates** (code 6-gram Jaccard >= 0.8) removed, then a fixed shuffle (seed 3407) and the
+   first 100 rows become `val_rl.jsonl`.
+
+Difficulty is a heuristic from reference size, lines of code and sequential vs combinational; it has not
+been calibrated against the model. Before a long run it is worth sampling the base 1.5B model 4 times per
+problem and dropping problems it never solves *and* problems it always solves: GRPO gets no signal from either.
+
+## Rebuilding
+
+Raw files are not in git (the SFT file alone is 2 GB). Download into a folder such as `data/raw/`:
+`codev_r1_rl_train.parquet` and `codev_r1_rl_val.parquet` from CodeV-R1, and VeriThoughts'
+`hf_complete_trainset.jsonl` compacted to `verithoughts_compact.jsonl.gz` (keys `question`,
+`ground_truth`, `verified`). Then, with VerilogEval and CodeV-R1's repo (for the RTLLM / VerilogEval v1
+copies under `test/testbench`) cloned:
+
+```bash
+python -I dataset/build.py --raw data/raw --verilog-eval ~/verilog-eval \
+    --codev-tb ~/CodeV-R1/test/testbench --out data --work data/cache/build --workers 4
+```
+
+It takes about an hour on 4 cores. Tests: `pytest tests/test_tbgen.py`.
