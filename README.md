@@ -106,9 +106,11 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/grpo_train.py` | Unsloth GRPO trainer: 4-bit QLoRA, frequent checkpoints, clean pause, auto-resume, `--stop-every` for periodic evals |
 | `scripts/check_data.py` | Training-data gate: drops rows that overlap VerilogEval and rows whose code/reference fails its testbench |
 | `scripts/run_training.sh` | Runs the job queue in `train.env` (`jobs/*.env`), at lowest CPU priority, never twice |
-| `scripts/promote_best.py` | Picks the GRPO checkpoint with the best *validation* pass@1 and merges it for the next stage |
+| `scripts/promote_best.py` | Picks a GRPO checkpoint on *validation* only (near-ties re-scored at n=20; area stages: smallest designs that keep pass@1) and merges it |
 | `scripts/collect_results.py` | All eval summaries into `results/all_results.csv` and `results/pass_vs_luts.csv` |
-| `jobs/*.env` | One file per training stage: SFT, GRPO (correctness), GRPO (area) |
+| `scripts/size_stats.py` | Size vs reference on problems whose reference has >= 16 LUTs+FFs (median, mean, % smaller) |
+| `scripts/make_area_data.py` | Area-stage training set: RL problems with reference >= 16 LUTs+FFs |
+| `jobs/*.env` | One file per training stage: SFT, GRPO (correctness), GRPO (area), GRPO (area v2) |
 | `setup/*.sh` | WSL setup, baseline runner with VRAM logging, training smoke-test watcher and status probe |
 | `tests/` | CPU tests for the reward pipeline (run in CI on every push) |
 | `windows/*.ps1` | Auto-resume at login, pause, resume, status |
@@ -161,7 +163,7 @@ while you use the PC. **The smoke-test adapter is throwaway: it trains on benchm
 
 ### 5. Training queue
 
-`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area"`); each is a file in `jobs/`.
+`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area grpo-area2"`); each is a file in `jobs/`.
 Check the data first, then let the queue run:
 
 ```bash
@@ -172,9 +174,10 @@ python -m scripts.check_data data/val_rl.jsonl    --kind rl  --clean data/val_rl
 
 | Stage | Starts from | Data | After it |
 |---|---|---|---|
-| `sft` | Qwen2.5-Coder-1.5B-Instruct | `train_sft.clean.jsonl` | VerilogEval eval (`sft-1.5b`), merged model in `runs/sft/merged` |
-| `grpo` | `runs/sft/merged` | `train_rl.clean.jsonl`, area weight 0 | evals every 100 steps (`rl-<step>`, `rl-<step>-val`); best by validation merged to `runs/grpo/merged-best` |
-| `grpo-area` | `runs/grpo/merged-best` | `train_rl.clean.jsonl`, area weight 0.3 | evals every 100 steps (`area-<step>`), then `results/pass_vs_luts.csv` |
+| `sft` | Qwen2.5-Coder-1.5B-Instruct | `train_sft.split.jsonl` | VerilogEval eval (`sft-1.5b`), merged model in `runs/sft/merged` |
+| `grpo` | `runs/sft/merged` | `train_rl.split.jsonl`, area weight 0 | evals every 100 steps (`rl-<step>`, `rl-<step>-val`); best by validation merged to `runs/grpo/merged-best` |
+| `grpo-area` | `runs/grpo/merged-best` | `train_rl.split.jsonl`, area weight 0.3 | evals every 100 steps (`area-<step>`), then `results/pass_vs_luts.csv` |
+| `grpo-area2` | `runs/grpo/merged-best` | `train_rl.area.jsonl` (reference >= 16 LUTs+FFs), area weight 0.5 | evals every 100 steps (`area2-<step>`); smallest designs within 1.5 points of the correctness model's validation pass@1 merged to `runs/grpo-area2/merged-best` |
 
 A stage whose data file is missing waits quietly; the next login tries again.
 

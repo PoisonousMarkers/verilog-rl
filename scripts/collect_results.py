@@ -2,17 +2,20 @@
 
     python -m scripts.collect_results
 
-Writes results/all_results.csv (one row per eval) and results/pass_vs_luts.csv (VerilogEval runs only:
-tag, pass@1, pass@5, median and mean size vs reference) for plotting.
+Writes results/all_results.csv (one row per eval) and results/pass_vs_luts.csv (VerilogEval and validation runs:
+tag, pass@1, pass@k, size vs reference on all problems, and on problems whose reference has >= 16 LUTs+FFs:
+median and mean ratio and the fraction of passing designs smaller than the reference; see scripts/size_stats.py).
 """
 import csv
 import json
 import re
 from pathlib import Path
 
+from scripts.size_stats import MIN_REF, size_stats
+
 
 def step_of(tag: str) -> int:
-    m = re.search(r"-(\d+)(?:-val)?$", tag)
+    m = re.search(r"-(\d+)(?:-val)?(?:-n\d+)?$", tag)
     return int(m.group(1)) if m else -1
 
 
@@ -21,24 +24,32 @@ def main():
     for f in sorted(Path("results").glob("*.summary.json")):
         s = json.loads(f.read_text())
         pk = next((k for k in s if k.startswith("pass@") and k != "pass@1"), None)
+        big = size_stats(s["tag"]) or {}
         rows.append({
             "tag": s["tag"], "data": s.get("data", "VerilogEval-v2 spec-to-rtl"), "model": s["model"],
             "lora": s.get("lora"), "step": step_of(s["tag"]), "problems": s["problems"], "n": s["n"],
             "pass@1": s["pass@1"], "pass@k": s.get(pk), "k": pk,
             "compile_error_frac": round(s["status_counts"].get("compile_error", 0) / max(1, s["problems"] * s["n"]), 4),
             "size_ratio_median": s.get("size_ratio_median"), "size_ratio_mean": s.get("size_ratio_mean"),
+            "big_problems": big.get(f"big_problems(ref>={MIN_REF})"), "big_pass_samples": big.get("big_pass_samples"),
+            "big_size_ratio_median": big.get("big_size_ratio_median"),
+            "big_size_ratio_mean": big.get("big_size_ratio_mean"), "big_frac_smaller": big.get("big_frac_smaller"),
         })
     if not rows:
         print("no results yet"); return
     with open("results/all_results.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    ve = [r for r in rows if r["data"].startswith("VerilogEval")]
+    cols = ["tag", "set", "step", "n", "pass@1", "pass@k", "size_ratio_median", "size_ratio_mean",
+            "big_pass_samples", "big_size_ratio_median", "big_size_ratio_mean", "big_frac_smaller"]
+    keep = [r for r in rows if r["data"].startswith("VerilogEval") or "val" in r["data"]]
     with open("results/pass_vs_luts.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["tag", "step", "pass@1", "pass@5", "size_ratio_median", "size_ratio_mean"])
-        for r in sorted(ve, key=lambda r: (r["tag"].split("-")[0], r["step"])):
-            w.writerow([r["tag"], r["step"], r["pass@1"], r["pass@k"], r["size_ratio_median"], r["size_ratio_mean"]])
-    print(f"{len(rows)} evals -> results/all_results.csv, {len(ve)} VerilogEval rows -> results/pass_vs_luts.csv")
+        w.writerow(cols)
+        for r in sorted(keep, key=lambda r: (not r["data"].startswith("VerilogEval"), r["tag"].split("-")[0], r["step"], r["n"])):
+            r = dict(r, set="VerilogEval" if r["data"].startswith("VerilogEval") else "val")
+            w.writerow([r[c] for c in cols])
+    print(f"{len(rows)} evals -> results/all_results.csv, {len(keep)} rows -> results/pass_vs_luts.csv "
+          f"(big = reference >= {MIN_REF} LUTs+FFs)")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,10 @@ The base model is scored on the same validation set too (n=5 and n=<N>, tags <ba
 
     python -m scripts.promote_best --run grpo --prefix rl --base runs/sft/merged
 
+With --select area (area stages): every checkpoint is re-scored at n=<N>; among those whose pass@1 stays within
+--margin points of the correctness model's (--ref-pass, default from results/grpo_best.json), the one with the
+smallest designs wins (mean size ratio on problems whose reference has >= 16 LUTs+FFs).
+
 Writes runs/<run>/merged-best and results/<run>_best.json.
 """
 import argparse
@@ -22,6 +26,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+from scripts.size_stats import size_stats
 
 RESULTS = Path("results")
 
@@ -53,6 +59,12 @@ def main():
     ap.add_argument("--metric", default="pass@1")
     ap.add_argument("--margin", type=float, default=1.5, help="re-score candidates within this many points of the best")
     ap.add_argument("--rescore-n", type=int, default=20)
+    ap.add_argument("--select", choices=["pass", "area"], default="pass",
+                    help="pass: highest re-scored pass@1. area: among checkpoints whose re-scored pass@1 is within "
+                         "--margin of --ref-pass, the smallest designs (mean size ratio on problems with reference "
+                         ">= 16 LUTs+FFs, from the re-score)")
+    ap.add_argument("--ref-pass", type=float, default=None,
+                    help="area mode: correctness model's n=<N> validation pass@1 (default: from results/grpo_best.json)")
     a = ap.parse_args()
 
     run = Path("runs") / a.run
@@ -78,27 +90,58 @@ def main():
 
     if cands:
         top = max(s for s, _ in cands.values())
-        close = {st: c for st, c in cands.items() if c[0] >= top - a.margin / 100}
-        print(f"best n=5 {a.metric} {top:.4f}; re-scoring {sorted(close)} at n={N}", flush=True)
+        if a.select == "area":
+            ref = a.ref_pass if a.ref_pass is not None else \
+                json.loads((RESULTS / "grpo_best.json").read_text())[f"{a.metric} n={N}"]
+            # Screen loosely at n=5 (its noise is about a point), then apply the margin to the n=<N> re-score.
+            floor5 = ref - 2 * a.margin / 100
+            close = {st: c for st, c in cands.items() if c[0] >= floor5}
+            print(f"area selection: correctness model {a.metric} n={N} {ref:.4f}; re-scoring {sorted(close)} "
+                  f"(n=5 >= {floor5:.4f}) at n={N}", flush=True)
+        else:
+            close = {st: c for st, c in cands.items() if c[0] >= top - a.margin / 100}
+            print(f"best n=5 {a.metric} {top:.4f}; re-scoring {sorted(close)} at n={N}", flush=True)
         rescored = []
         for st, (s5, adapter) in close.items():
-            r = evaluate(a.base, str(adapter), a.val_data, N, f"{a.prefix}-{st}-val-n{N}")
+            tag = f"{a.prefix}-{st}-val-n{N}"
+            r = evaluate(a.base, str(adapter), a.val_data, N, tag)
+            big = size_stats(tag) or {}
             order = 10**9 if st == "final" else int(st)
             rescored.append({"step": st, f"{a.metric} n=5": s5, f"{a.metric} n={N}": r[a.metric],
                              "compile_errors": r["status_counts"].get("compile_error", 0),
+                             "size_ratio_mean": r.get("size_ratio_mean"),
+                             "big_size_ratio_mean": big.get("big_size_ratio_mean"),
+                             "big_frac_smaller": big.get("big_frac_smaller"),
                              "adapter": str(adapter), "_order": order})
-        rescored.sort(key=lambda c: (-c[f"{a.metric} n={N}"], c["compile_errors"], c["_order"]))
+        key = f"{a.metric} n={N}"
+        if a.select == "area":
+            ok = [c for c in rescored if c[key] >= ref - a.margin / 100 and c["big_size_ratio_mean"] is not None]
+            if ok:
+                ok.sort(key=lambda c: (c["big_size_ratio_mean"], -c[key], c["_order"]))
+                rest = [c for c in rescored if c not in ok]
+                rescored = ok + sorted(rest, key=lambda c: (-c[key], c["_order"]))
+            else:  # nothing kept correctness: fall back to the most correct checkpoint, and say so
+                print(f"area selection: no checkpoint within {a.margin} points of {ref:.4f}; "
+                      "falling back to the highest pass@1", flush=True)
+                rescored.sort(key=lambda c: (-c[key], c["compile_errors"], c["_order"]))
+        else:
+            rescored.sort(key=lambda c: (-c[key], c["compile_errors"], c["_order"]))
         for c in rescored:
             c.pop("_order")
         chosen = dict(rescored[0])
         chosen["rescored"] = rescored
+        if a.select == "area":
+            chosen["ref_pass"] = ref
         adapter = Path(chosen["adapter"])
     else:  # no periodic evals: use the final adapter
         adapter = run / "final_adapter"
         chosen = {"step": "final", a.metric: None, "adapter": str(adapter)}
     chosen["baseline"] = {"tag": base_tag, **baseline}
-    chosen["selection"] = (f"validation only; candidates within {a.margin} points of the best n=5 {a.metric} "
-                           f"re-scored at n={N}; ties -> fewer compile errors, then earlier step")
+    chosen["selection"] = (
+        f"validation only; candidates within {a.margin} points of the best n=5 {a.metric} re-scored at n={N}; "
+        "ties -> fewer compile errors, then earlier step" if a.select == "pass" else
+        f"validation only; checkpoints re-scored at n={N}; among those within {a.margin} points of the correctness "
+        f"model's {a.metric}, the lowest mean size ratio on problems with reference >= 16 LUTs+FFs")
     print("promoting", json.dumps(chosen, indent=2), flush=True)
 
     from unsloth import FastLanguageModel
