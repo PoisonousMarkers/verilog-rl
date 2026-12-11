@@ -1,0 +1,21 @@
+{
+  "tag": "rl-500-opt-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": null,
+  "data": "data/val_area.opt.jsonl",
+  "problems": 196,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.5367,
+  "pass@20": 0.949,
+  "status_counts": {
+    "fail": 1193,
+    "compile_error": 546,
+    "pass": 2104,
+    "no_code": 59,
+    "timeout": 18
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.048,
+  "generation_seconds": 570.1
+}

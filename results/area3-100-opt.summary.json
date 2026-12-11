@@ -1,0 +1,21 @@
+{
+  "tag": "area3-100-opt",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area3/checkpoint-100",
+  "data": "data/val_area.opt.jsonl",
+  "problems": 196,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.9092,
+  "pass@5": 0.949,
+  "status_counts": {
+    "pass": 891,
+    "fail": 29,
+    "compile_error": 58,
+    "timeout": 1,
+    "no_code": 1
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.054,
+  "generation_seconds": 151.0
+}
