@@ -46,8 +46,10 @@ jobs:
         run: python -m pytest -v
 
       - name: No large files or weights in the repo
+        # Training data under data/ is committed on purpose (the training box pulls it with git), so it may be
+        # up to 50 MB per file (GitHub warns above 50 MB and refuses 100 MB). Everything else stays under 5 MB.
         run: |
-          big=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2}')
+          big=$(git ls-files -z | xargs -0 du -k | awk '{ limit = ($2 ~ /^data\//) ? 51200 : 5120 } $1 > limit {print $2}')
           weights=$(git ls-files | grep -Ei '\.(safetensors|bin|pt|pth|ckpt|gguf|onnx)$' || true)
           if [ -n "$big$weights" ]; then
             echo "::error::Keep weights and big data on Hugging Face, not in git:"; echo "$big"; echo "$weights"; exit 1

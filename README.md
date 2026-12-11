@@ -202,9 +202,9 @@ python -m pytest
 
 ## Artifacts policy
 
-Checkpoints, LoRA adapters, raw generations and large datasets are not committed (see `.gitignore`; CI rejects
-files over 5 MB and weight files). Adapters and datasets will be published on the Hugging Face Hub and linked
-here.
+Checkpoints, LoRA adapters and raw generations are not committed (see `.gitignore`). The training JSONL files in
+`data/` are committed so the training machine can pull them; CI rejects weight files, data files over 50 MB and
+any other file over 5 MB. Adapters and the dataset will also be published on the Hugging Face Hub and linked here.
 
 ## Acknowledgements
 
