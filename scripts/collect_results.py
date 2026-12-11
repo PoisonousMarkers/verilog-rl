@@ -15,7 +15,7 @@ from scripts.size_stats import MIN_REF, size_stats
 
 
 def step_of(tag: str) -> int:
-    m = re.search(r"-(\d+)(?:-val)?(?:-n\d+)?$", tag)
+    m = re.search(r"-(\d+)(?:-val|-varea)?(?:-n\d+)?$", tag)
     return int(m.group(1)) if m else -1
 
 
@@ -46,7 +46,7 @@ def main():
         w = csv.writer(f)
         w.writerow(cols)
         for r in sorted(keep, key=lambda r: (not r["data"].startswith("VerilogEval"), r["tag"].split("-")[0], r["step"], r["n"])):
-            r = dict(r, set="VerilogEval" if r["data"].startswith("VerilogEval") else "val")
+            r = dict(r, set="VerilogEval" if r["data"].startswith("VerilogEval") else Path(r["data"]).name.split(".")[0])
             w.writerow([r[c] for c in cols])
     print(f"{len(rows)} evals -> results/all_results.csv, {len(keep)} rows -> results/pass_vs_luts.csv "
           f"(big = reference >= {MIN_REF} LUTs+FFs)")

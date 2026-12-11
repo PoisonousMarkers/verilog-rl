@@ -32,6 +32,7 @@ if [ -f data/train_rl.clean.jsonl ] && [ -f data/train_sft.clean.jsonl ]; then
   fi
 fi
 # Area stage v2 trains on the RL problems with bigger reference designs (see scripts/make_area_data.py).
-if [ -f data/train_rl.split.jsonl ] && { [ ! -f data/train_rl.area.jsonl ] || [ data/train_rl.split.jsonl -nt data/train_rl.area.jsonl ]; }; then
+if [ -f data/train_rl.split.jsonl ] && { [ ! -f data/train_rl.area.jsonl ] || [ ! -f data/val_area.jsonl ] || \
+     [ data/train_rl.split.jsonl -nt data/train_rl.area.jsonl ]; }; then
   python -m scripts.make_area_data
 fi

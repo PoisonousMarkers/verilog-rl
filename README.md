@@ -109,7 +109,8 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/promote_best.py` | Picks a GRPO checkpoint on *validation* only (near-ties re-scored at n=20; area stages: smallest designs that keep pass@1) and merges it |
 | `scripts/collect_results.py` | All eval summaries into `results/all_results.csv` and `results/pass_vs_luts.csv` |
 | `scripts/size_stats.py` | Size vs reference on problems whose reference has >= 16 LUTs+FFs (median, mean, % smaller) |
-| `scripts/make_area_data.py` | Area-stage training set: RL problems with reference >= 16 LUTs+FFs |
+| `scripts/make_area_data.py` | Area-stage data: RL problems with reference >= 16 LUTs+FFs, 200 held out as a size set (`data/val_area.jsonl`) |
+| `scripts/area_baselines.sh` | Size baselines on `val_area` (SFT, correctness model, area stage v1) |
 | `jobs/*.env` | One file per training stage: SFT, GRPO (correctness), GRPO (area), GRPO (area v2) |
 | `setup/*.sh` | WSL setup, baseline runner with VRAM logging, training smoke-test watcher and status probe |
 | `tests/` | CPU tests for the reward pipeline (run in CI on every push) |
@@ -177,7 +178,7 @@ python -m scripts.check_data data/val_rl.jsonl    --kind rl  --clean data/val_rl
 | `sft` | Qwen2.5-Coder-1.5B-Instruct | `train_sft.split.jsonl` | VerilogEval eval (`sft-1.5b`), merged model in `runs/sft/merged` |
 | `grpo` | `runs/sft/merged` | `train_rl.split.jsonl`, area weight 0 | evals every 100 steps (`rl-<step>`, `rl-<step>-val`); best by validation merged to `runs/grpo/merged-best` |
 | `grpo-area` | `runs/grpo/merged-best` | `train_rl.split.jsonl`, area weight 0.3 | evals every 100 steps (`area-<step>`), then `results/pass_vs_luts.csv` |
-| `grpo-area2` | `runs/grpo/merged-best` | `train_rl.area.jsonl` (reference >= 16 LUTs+FFs), area weight 0.5 | evals every 100 steps (`area2-<step>`); smallest designs within 1.5 points of the correctness model's validation pass@1 merged to `runs/grpo-area2/merged-best` |
+| `grpo-area2` | `runs/grpo/merged-best` | `train_rl.area.jsonl` (reference >= 16 LUTs+FFs, 1,812 problems), area weight 0.5 | evals every 100 steps (`area2-<step>`, plus the held-out size set `val_area.jsonl`, 200 problems); the smallest designs on `val_area` among checkpoints within 1.5 points of the correctness model's validation pass@1 are merged to `runs/grpo-area2/merged-best` |
 
 A stage whose data file is missing waits quietly; the next login tries again.
 

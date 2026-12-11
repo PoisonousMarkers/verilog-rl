@@ -14,9 +14,9 @@ The base model is scored on the same validation set too (n=5 and n=<N>, tags <ba
 
     python -m scripts.promote_best --run grpo --prefix rl --base runs/sft/merged
 
-With --select area (area stages): every checkpoint is re-scored at n=<N>; among those whose pass@1 stays within
---margin points of the correctness model's (--ref-pass, default from results/grpo_best.json), the one with the
-smallest designs wins (mean size ratio on problems whose reference has >= 16 LUTs+FFs).
+With --select area (area stages): checkpoints are re-scored on validation at n=<N>; among those whose pass@1 stays
+within --margin points of the correctness model's (--ref-pass, default from results/grpo_best.json), the one with
+the smallest designs on the held-out size set (--size-data, data/val_area.jsonl, n=<N>) wins.
 
 Writes runs/<run>/merged-best and results/<run>_best.json.
 """
@@ -65,6 +65,8 @@ def main():
                          ">= 16 LUTs+FFs, from the re-score)")
     ap.add_argument("--ref-pass", type=float, default=None,
                     help="area mode: correctness model's n=<N> validation pass@1 (default: from results/grpo_best.json)")
+    ap.add_argument("--size-data", default="data/val_area.jsonl",
+                    help="area mode: held-out size set (built by scripts/make_area_data.py)")
     a = ap.parse_args()
 
     run = Path("runs") / a.run
@@ -74,6 +76,11 @@ def main():
     base_tag = a.base_tag or Path(a.base).parent.name
     baseline = {f"n={n}": evaluate(a.base, None, a.val_data, n, tag)[a.metric]
                 for n, tag in ((5, f"{base_tag}-val"), (N, f"{base_tag}-val-n{N}"))}
+    if a.select == "area":  # and on the size set
+        s = evaluate(a.base, None, a.size_data, N, f"{base_tag}-varea-n{N}")
+        baseline.update({"val_area_pass@1": s[a.metric], "val_area_size_ratio_mean": s.get("size_ratio_mean"),
+                         "val_area_size_ratio_median": s.get("size_ratio_median"),
+                         "val_area_frac_smaller": (size_stats(f"{base_tag}-varea-n{N}") or {}).get("big_frac_smaller")})
     print("baseline", base_tag, baseline, flush=True)
 
     cands = {}  # step -> (n=5 score, adapter dir)
@@ -115,9 +122,18 @@ def main():
                              "adapter": str(adapter), "_order": order})
         key = f"{a.metric} n={N}"
         if a.select == "area":
-            ok = [c for c in rescored if c[key] >= ref - a.margin / 100 and c["big_size_ratio_mean"] is not None]
+            ok = [c for c in rescored if c[key] >= ref - a.margin / 100]
+            # Size on the held-out size set (every problem there has a big reference), at n=<N>.
+            for c in ok:
+                stag = f"{a.prefix}-{c['step']}-varea-n{N}"
+                s = evaluate(a.base, c["adapter"], a.size_data, N, stag)
+                st = size_stats(stag) or {}
+                c.update({"val_area_pass@1": s[a.metric], "val_area_size_ratio_mean": s.get("size_ratio_mean"),
+                          "val_area_size_ratio_median": s.get("size_ratio_median"),
+                          "val_area_frac_smaller": st.get("big_frac_smaller")})
+            ok = [c for c in ok if c["val_area_size_ratio_mean"] is not None]
             if ok:
-                ok.sort(key=lambda c: (c["big_size_ratio_mean"], -c[key], c["_order"]))
+                ok.sort(key=lambda c: (c["val_area_size_ratio_mean"], -c[key], c["_order"]))
                 rest = [c for c in rescored if c not in ok]
                 rescored = ok + sorted(rest, key=lambda c: (-c[key], c["_order"]))
             else:  # nothing kept correctness: fall back to the most correct checkpoint, and say so
@@ -140,8 +156,8 @@ def main():
     chosen["selection"] = (
         f"validation only; candidates within {a.margin} points of the best n=5 {a.metric} re-scored at n={N}; "
         "ties -> fewer compile errors, then earlier step" if a.select == "pass" else
-        f"validation only; checkpoints re-scored at n={N}; among those within {a.margin} points of the correctness "
-        f"model's {a.metric}, the lowest mean size ratio on problems with reference >= 16 LUTs+FFs")
+        f"validation only; checkpoints re-scored on {a.val_data} at n={N}; among those within {a.margin} points "
+        f"of the correctness model's {a.metric}, the lowest mean size ratio on {a.size_data} at n={N}")
     print("promoting", json.dumps(chosen, indent=2), flush=True)
 
     from unsloth import FastLanguageModel
