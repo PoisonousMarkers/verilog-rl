@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=1536)
     ap.add_argument("--gpu-mem", type=float, default=0.6, help="fraction of VRAM for vLLM; keep <=0.7 on a shared 8 GB card")
     ap.add_argument("--quantization", default=None, help="e.g. bitsandbytes, to fit 3B+ models in 8 GB")
+    ap.add_argument("--max-num-seqs", type=int, default=64, help="concurrent sequences when a LoRA is loaded")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--no-synth", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
@@ -74,7 +75,12 @@ def main():
     if a.quantization:
         llm_kwargs["quantization"] = a.quantization
     if a.lora:
-        llm_kwargs.update(enable_lora=True, max_lora_rank=64)
+        # Size the LoRA buffers to the adapter's real rank (vLLM reserves them per sequence slot) and cap
+        # concurrent sequences: with rank 64 and the default slot count, a 1.5B model on 0.6 of 8 GB had
+        # no memory left for the KV cache.
+        rank = json.loads((Path(a.lora) / "adapter_config.json").read_text()).get("r", 16)
+        llm_kwargs.update(enable_lora=True, max_lora_rank=next(r for r in (8, 16, 32, 64, 128, 256) if r >= rank),
+                          max_loras=1, max_num_seqs=a.max_num_seqs)
     llm = LLM(**llm_kwargs)
     sp = SamplingParams(n=a.n, temperature=a.temperature, top_p=0.95, max_tokens=a.max_tokens, seed=0)
     lora = LoRARequest("adapter", 1, a.lora) if a.lora else None
