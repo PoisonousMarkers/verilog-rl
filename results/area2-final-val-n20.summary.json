@@ -1,0 +1,21 @@
+{
+  "tag": "area2-final-val-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area2/final_adapter",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6227,
+  "pass@20": 0.7732,
+  "status_counts": {
+    "pass": 1208,
+    "fail": 584,
+    "compile_error": 138,
+    "no_code": 7,
+    "timeout": 3
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.05,
+  "generation_seconds": 149.0
+}

@@ -1,0 +1,21 @@
+{
+  "tag": "area2-200-val-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area2/evaluated/step-200",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6211,
+  "pass@20": 0.7835,
+  "status_counts": {
+    "pass": 1205,
+    "fail": 583,
+    "compile_error": 142,
+    "timeout": 4,
+    "no_code": 6
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.044,
+  "generation_seconds": 148.1
+}

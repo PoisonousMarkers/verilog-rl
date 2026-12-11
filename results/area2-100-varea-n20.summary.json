@@ -1,0 +1,21 @@
+{
+  "tag": "area2-100-varea-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area2/evaluated/step-100",
+  "data": "data/val_area.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.3257,
+  "pass@20": 0.565,
+  "status_counts": {
+    "fail": 2066,
+    "pass": 1303,
+    "compile_error": 574,
+    "no_code": 47,
+    "timeout": 10
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.024,
+  "generation_seconds": 415.3
+}

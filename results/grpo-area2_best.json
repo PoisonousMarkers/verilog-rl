@@ -1,0 +1,70 @@
+{
+  "step": "100",
+  "pass@1 n=5": 0.633,
+  "pass@1 n=20": 0.6196,
+  "compile_errors": 151,
+  "size_ratio_mean": 1.054,
+  "big_size_ratio_mean": 0.981,
+  "big_frac_smaller": 0.086,
+  "adapter": "runs/grpo-area2/evaluated/step-100",
+  "val_area_pass@1": 0.3257,
+  "val_area_size_ratio_mean": 1.024,
+  "val_area_size_ratio_median": 1.0,
+  "val_area_frac_smaller": 0.065,
+  "rescored": [
+    {
+      "step": "100",
+      "pass@1 n=5": 0.633,
+      "pass@1 n=20": 0.6196,
+      "compile_errors": 151,
+      "size_ratio_mean": 1.054,
+      "big_size_ratio_mean": 0.981,
+      "big_frac_smaller": 0.086,
+      "adapter": "runs/grpo-area2/evaluated/step-100",
+      "val_area_pass@1": 0.3257,
+      "val_area_size_ratio_mean": 1.024,
+      "val_area_size_ratio_median": 1.0,
+      "val_area_frac_smaller": 0.065
+    },
+    {
+      "step": "final",
+      "pass@1 n=5": 0.6247,
+      "pass@1 n=20": 0.6227,
+      "compile_errors": 138,
+      "size_ratio_mean": 1.05,
+      "big_size_ratio_mean": 0.967,
+      "big_frac_smaller": 0.112,
+      "adapter": "runs/grpo-area2/final_adapter",
+      "val_area_pass@1": 0.328,
+      "val_area_size_ratio_mean": 1.045,
+      "val_area_size_ratio_median": 1.0,
+      "val_area_frac_smaller": 0.063
+    },
+    {
+      "step": "200",
+      "pass@1 n=5": 0.6289,
+      "pass@1 n=20": 0.6211,
+      "compile_errors": 142,
+      "size_ratio_mean": 1.044,
+      "big_size_ratio_mean": 0.977,
+      "big_frac_smaller": 0.094,
+      "adapter": "runs/grpo-area2/evaluated/step-200",
+      "val_area_pass@1": 0.3277,
+      "val_area_size_ratio_mean": 1.046,
+      "val_area_size_ratio_median": 1.0,
+      "val_area_frac_smaller": 0.063
+    }
+  ],
+  "ref_pass": 0.6206,
+  "baseline": {
+    "tag": "rl-500",
+    "n=5": 0.6247,
+    "n=20": 0.6206,
+    "val_area_pass@1": 0.324,
+    "val_area_size_ratio_mean": 1.009,
+    "val_area_size_ratio_median": 1.0,
+    "val_area_frac_smaller": 0.063
+  },
+  "selection": "validation only; checkpoints re-scored on data/val_rl.clean.jsonl at n=20; among those within 1.5 points of the correctness model's pass@1, the lowest mean size ratio on data/val_area.jsonl at n=20",
+  "merged": "runs/grpo-area2/merged-best"
+}
