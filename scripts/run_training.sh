@@ -21,9 +21,19 @@ if [ -f runs/PAUSED ]; then echo "paused (runs/PAUSED); run windows/resume_train
 bash scripts/prepare_data.sh   # pull new data and gate it (VerilogEval overlap, testbench pass)
 source .venv/bin/activate
 
+gpu_ok() {  # gpu_ok <fraction of the card> <extra MiB>: is enough VRAM free right now (e.g. no game running)?
+  local free total need
+  read -r free total < <(nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits | tr -d ',')
+  need=$(awk -v f="$1" -v t="$total" -v m="$2" 'BEGIN{printf "%d", f*t+m}')
+  if [ "$free" -lt "$need" ]; then
+    echo "[$RUN] GPU busy: $free MiB free, need $need MiB; trying again at the next poll (30 min)"; return 1
+  fi
+}
+
 run_eval_due() {  # evaluate the checkpoint named in EVAL_DUE (also after an eval that was interrupted)
   local dir="$1" step; step=$(cat "$dir/EVAL_DUE")
   if [ -n "${EVAL_CMD:-}" ]; then
+    gpu_ok 0.6 256 || return 30
     echo "[$RUN] periodic eval at step $step"
     if ! STEP="$step" CKPT="$dir/checkpoint-$step" nice -n 19 bash -c "$EVAL_CMD" >>"logs/$RUN-evals.log" 2>&1; then
       [ -f runs/PAUSED ] && return 20
@@ -47,6 +57,7 @@ run_job() {  # runs inside a subshell with the job's variables
   while [ ! -f "$dir/DONE" ]; do
     if [ -f "$dir/EVAL_DUE" ]; then run_eval_due "$dir" || return 20; fi
     [ -f runs/PAUSED ] && return 20
+    gpu_ok "$GPU_MEM" 1536 || return 30   # leave the GPU alone while something else (a game) is using it
     local log="logs/$RUN-$(date +%Y%m%d-%H%M%S).log"
     echo "[$job] starting/resuming $RUN ($TRAINER), log: $log"
     set +e
@@ -62,6 +73,7 @@ run_job() {  # runs inside a subshell with the job's variables
     return 20
   done
   if [ -n "${POST_CMD:-}" ] && [ ! -f "$dir/POST_DONE" ]; then
+    gpu_ok 0.6 256 || return 30
     echo "[$job] post-step: $POST_CMD"
     if nice -n 19 bash -c "$POST_CMD" >>"logs/$RUN-post.log" 2>&1; then touch "$dir/POST_DONE"
     elif [ -f runs/PAUSED ]; then return 20
