@@ -1,0 +1,20 @@
+{
+  "tag": "rl-500",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/checkpoint-500",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2474,
+  "pass@5": 0.375,
+  "status_counts": {
+    "pass": 188,
+    "fail": 442,
+    "compile_error": 112,
+    "no_code": 18
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.011,
+  "generation_seconds": 87.7
+}
