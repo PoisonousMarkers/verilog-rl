@@ -1,0 +1,20 @@
+{
+  "tag": "area-200-val",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area/checkpoint-200",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.6247,
+  "pass@5": 0.7629,
+  "status_counts": {
+    "pass": 303,
+    "fail": 142,
+    "compile_error": 37,
+    "no_code": 3
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.077,
+  "generation_seconds": 55.4
+}
