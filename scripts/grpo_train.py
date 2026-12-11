@@ -100,7 +100,8 @@ def load_rows(a) -> list[dict]:
         return [{"prompt": chat_messages(p.prompt), "test": p.test, "ref": p.ref, "ref_size": 0} for p in probs]
     rows = [json.loads(l) for l in open(a.data)]
     return [{"prompt": chat_messages(r["spec"]), "test": r["test"], "ref": r["ref"],
-             "ref_size": int(r.get("ref_size") or 0)} for r in rows]
+             "ref_size": int(r.get("ref_size") or 0), "id": str(r.get("id") or r.get("name") or i)}
+            for i, r in enumerate(rows)]
 
 
 def latest_checkpoint(out: Path) -> str | None:

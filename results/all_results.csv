@@ -1,28 +1,34 @@
-tag,data,model,lora,step,problems,n,pass@1,pass@k,k,compile_error_frac,size_ratio_median,size_ratio_mean,big_problems,big_pass_samples,big_size_ratio_median,big_size_ratio_mean,big_frac_smaller
-area-100-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/checkpoint-100,100,97,5,0.6247,0.7526,pass@5,0.0784,1.0,1.092,18,27,1.0,0.997,0.074
-area-100,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/checkpoint-100,100,152,5,0.2316,0.3618,pass@5,0.1526,1.0,1.014,30,21,1.0,1.067,0.0
-area-200-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/checkpoint-200,200,97,5,0.6247,0.7629,pass@5,0.0763,1.0,1.077,18,26,1.0,0.997,0.077
-area-200,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/checkpoint-200,200,152,5,0.2395,0.3684,pass@5,0.1513,1.0,1.013,30,20,1.0,1.07,0.0
-area-final-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/final_adapter,-1,97,5,0.6351,0.7526,pass@5,0.0742,1.0,1.063,18,28,1.0,0.983,0.107
-area-final,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/final_adapter,-1,152,5,0.2355,0.3684,pass@5,0.1513,1.0,1.013,30,22,1.0,1.065,0.0
-base-0.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-0.5B-Instruct,,-1,152,5,0.0158,0.0526,pass@5,0.7724,1.0,1.0,30,0,,,
-base-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,,-1,152,5,0.1026,0.2303,pass@5,0.5,1.0,0.994,30,5,1.0,1.0,0.0
-rl-100-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-100,100,97,5,0.6,0.7526,pass@5,0.1093,1.0,1.08,18,24,1.0,1.013,0.083
-rl-100,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-100,100,152,5,0.2145,0.3684,pass@5,0.1697,1.0,1.065,30,17,1.0,1.35,0.0
-rl-200-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-200,200,97,5,0.6062,0.7423,pass@5,0.0948,1.0,1.083,18,23,1.0,1.014,0.087
-rl-200,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-200,200,152,5,0.2355,0.3882,pass@5,0.175,1.0,1.022,30,17,1.0,1.05,0.0
-rl-300-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-300,300,97,20,0.6134,0.7835,pass@20,0.0856,1.0,1.041,18,103,1.0,1.001,0.039
-rl-300-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-300,300,97,5,0.6247,0.7423,pass@5,0.0825,1.0,1.105,18,27,1.0,1.014,0.037
-rl-300,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-300,300,152,5,0.2289,0.375,pass@5,0.1566,1.0,1.01,30,20,1.0,1.07,0.0
-rl-400-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-400,400,97,20,0.618,0.7732,pass@20,0.0691,1.0,1.053,18,103,1.0,0.993,0.049
-rl-400-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-400,400,97,5,0.6165,0.7216,pass@5,0.0598,1.0,1.013,18,26,1.0,1.011,0.0
-rl-400,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-400,400,152,5,0.2408,0.3684,pass@5,0.1421,1.0,1.012,30,25,1.0,1.073,0.0
-rl-500-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-500,500,97,20,0.6206,0.7732,pass@20,0.0665,1.0,1.04,18,104,1.0,0.984,0.067
-rl-500-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-500,500,97,5,0.6247,0.732,pass@5,0.0619,1.0,1.063,18,27,1.0,0.999,0.037
-rl-500,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-500,500,152,5,0.2474,0.375,pass@5,0.1474,1.0,1.011,30,24,1.0,1.076,0.0
-rl-final-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/final_adapter,-1,97,20,0.618,0.7629,pass@20,0.067,1.0,1.045,18,107,1.0,0.982,0.075
-rl-final-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/final_adapter,-1,97,5,0.6206,0.732,pass@5,0.0639,1.0,1.016,18,27,1.0,0.999,0.037
-rl-final,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/final_adapter,-1,152,5,0.2447,0.3684,pass@5,0.1368,1.0,1.012,30,23,1.0,1.08,0.0
-sft-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,runs/sft/final_adapter,-1,152,5,0.2013,0.375,pass@5,0.1921,1.0,1.066,30,17,1.0,1.339,0.0
-sft-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,,-1,97,20,0.5624,0.7835,pass@20,0.1273,1.0,1.092,18,89,1.0,1.122,0.09
-sft-val,data/val_rl.clean.jsonl,runs/sft/merged,,-1,97,5,0.5773,0.701,pass@5,0.1237,1.0,1.116,18,24,1.0,1.454,0.083
+tag,data,model,lora,step,problems,n,pass@1,pass@k,k,compile_error_frac,size_ratio_median,size_ratio_mean,big_problems,big_pass_samples,big_size_ratio_median,big_size_ratio_mean,big_frac_smaller,frac_smaller_raw,frac_smaller_verified
+area-100-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/checkpoint-100,100,97,5,0.6247,0.7526,pass@5,0.0784,1.0,1.092,18,27,1.0,0.997,0.074,,
+area-100,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/checkpoint-100,100,152,5,0.2316,0.3618,pass@5,0.1526,1.0,1.014,30,21,1.0,1.067,0.0,,
+area-200-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/checkpoint-200,200,97,5,0.6247,0.7629,pass@5,0.0763,1.0,1.077,18,26,1.0,0.997,0.077,,
+area-200,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/checkpoint-200,200,152,5,0.2395,0.3684,pass@5,0.1513,1.0,1.013,30,20,1.0,1.07,0.0,,
+area-final-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area/final_adapter,-1,97,5,0.6351,0.7526,pass@5,0.0742,1.0,1.063,18,28,1.0,0.983,0.107,,
+area-final-varea-n20,data/val_area.jsonl,runs/grpo/merged-best,runs/grpo-area/final_adapter,-1,200,20,0.327,0.56,pass@20,0.1368,1.0,1.026,200,1304,1.0,1.026,0.064,,
+area-final,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area/final_adapter,-1,152,5,0.2355,0.3684,pass@5,0.1513,1.0,1.013,30,22,1.0,1.065,0.0,,
+area2-100-val,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/grpo-area2/checkpoint-100,100,97,5,0.633,0.7629,pass@5,0.0784,1.0,1.063,18,26,1.0,1.014,0.038,,
+area2-100-varea,data/val_area.jsonl,runs/grpo/merged-best,runs/grpo-area2/checkpoint-100,100,200,5,0.317,0.475,pass@5,0.152,1.0,1.014,200,317,1.0,1.014,0.073,,
+area2-100,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/grpo-area2/checkpoint-100,100,152,5,0.2355,0.3684,pass@5,0.1539,1.0,1.025,30,22,1.0,1.064,0.0,,
+base-0.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-0.5B-Instruct,,-1,152,5,0.0158,0.0526,pass@5,0.7724,1.0,1.0,30,0,,,,,
+base-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,,-1,152,5,0.1026,0.2303,pass@5,0.5,1.0,0.994,30,5,1.0,1.0,0.0,,
+rl-100-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-100,100,97,5,0.6,0.7526,pass@5,0.1093,1.0,1.08,18,24,1.0,1.013,0.083,,
+rl-100,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-100,100,152,5,0.2145,0.3684,pass@5,0.1697,1.0,1.065,30,17,1.0,1.35,0.0,,
+rl-200-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-200,200,97,5,0.6062,0.7423,pass@5,0.0948,1.0,1.083,18,23,1.0,1.014,0.087,,
+rl-200,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-200,200,152,5,0.2355,0.3882,pass@5,0.175,1.0,1.022,30,17,1.0,1.05,0.0,,
+rl-300-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-300,300,97,20,0.6134,0.7835,pass@20,0.0856,1.0,1.041,18,103,1.0,1.001,0.039,,
+rl-300-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-300,300,97,5,0.6247,0.7423,pass@5,0.0825,1.0,1.105,18,27,1.0,1.014,0.037,,
+rl-300,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-300,300,152,5,0.2289,0.375,pass@5,0.1566,1.0,1.01,30,20,1.0,1.07,0.0,,
+rl-400-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-400,400,97,20,0.618,0.7732,pass@20,0.0691,1.0,1.053,18,103,1.0,0.993,0.049,,
+rl-400-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-400,400,97,5,0.6165,0.7216,pass@5,0.0598,1.0,1.013,18,26,1.0,1.011,0.0,,
+rl-400,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-400,400,152,5,0.2408,0.3684,pass@5,0.1421,1.0,1.012,30,25,1.0,1.073,0.0,,
+rl-500-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/evaluated/step-500,500,97,20,0.6206,0.7732,pass@20,0.0665,1.0,1.04,18,104,1.0,0.984,0.067,,
+rl-500-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-500,500,97,5,0.6247,0.732,pass@5,0.0619,1.0,1.063,18,27,1.0,0.999,0.037,,
+rl-500-varea-n20,data/val_area.jsonl,runs/grpo/merged-best,,500,200,20,0.324,0.55,pass@20,0.1465,1.0,1.009,200,1294,1.0,1.009,0.063,,
+rl-500,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-500,500,152,5,0.2474,0.375,pass@5,0.1474,1.0,1.011,30,24,1.0,1.076,0.0,,
+rl-final-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/final_adapter,-1,97,20,0.618,0.7629,pass@20,0.067,1.0,1.045,18,107,1.0,0.982,0.075,,
+rl-final-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/final_adapter,-1,97,5,0.6206,0.732,pass@5,0.0639,1.0,1.016,18,27,1.0,0.999,0.037,,
+rl-final,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/final_adapter,-1,152,5,0.2447,0.3684,pass@5,0.1368,1.0,1.012,30,23,1.0,1.08,0.0,,
+sft-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,runs/sft/final_adapter,-1,152,5,0.2013,0.375,pass@5,0.1921,1.0,1.066,30,17,1.0,1.339,0.0,,
+sft-val-n20,data/val_rl.clean.jsonl,runs/sft/merged,,-1,97,20,0.5624,0.7835,pass@20,0.1273,1.0,1.092,18,89,1.0,1.122,0.09,,
+sft-val,data/val_rl.clean.jsonl,runs/sft/merged,,-1,97,5,0.5773,0.701,pass@5,0.1237,1.0,1.116,18,24,1.0,1.454,0.083,,
+sft-varea-n20,data/val_area.jsonl,runs/sft/merged,,-1,200,20,0.291,0.535,pass@20,0.241,1.0,1.07,200,1161,1.0,1.07,0.065,,

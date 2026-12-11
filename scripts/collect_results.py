@@ -25,6 +25,8 @@ def main():
         s = json.loads(f.read_text())
         pk = next((k for k in s if k.startswith("pass@") and k != "pass@1"), None)
         big = size_stats(s["tag"]) or {}
+        ef = Path("results") / f"{s['tag']}.equiv.json"
+        eq = json.loads(ef.read_text()) if ef.exists() else {}
         rows.append({
             "tag": s["tag"], "data": s.get("data", "VerilogEval-v2 spec-to-rtl"), "model": s["model"],
             "lora": s.get("lora"), "step": step_of(s["tag"]), "problems": s["problems"], "n": s["n"],
@@ -34,13 +36,17 @@ def main():
             "big_problems": big.get(f"big_problems(ref>={MIN_REF})"), "big_pass_samples": big.get("big_pass_samples"),
             "big_size_ratio_median": big.get("big_size_ratio_median"),
             "big_size_ratio_mean": big.get("big_size_ratio_mean"), "big_frac_smaller": big.get("big_frac_smaller"),
+            # Optimizer evals: share of passing designs smaller than the reference, raw and proven equivalent
+            # (scripts/verify_smaller.py).
+            "frac_smaller_raw": eq.get("frac_smaller_raw"), "frac_smaller_verified": eq.get("frac_smaller_verified"),
         })
     if not rows:
         print("no results yet"); return
     with open("results/all_results.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     cols = ["tag", "set", "step", "n", "pass@1", "pass@k", "size_ratio_median", "size_ratio_mean",
-            "big_pass_samples", "big_size_ratio_median", "big_size_ratio_mean", "big_frac_smaller"]
+            "big_pass_samples", "big_size_ratio_median", "big_size_ratio_mean", "big_frac_smaller",
+            "frac_smaller_raw", "frac_smaller_verified"]
     keep = [r for r in rows if r["data"].startswith("VerilogEval") or "val" in r["data"]]
     with open("results/pass_vs_luts.csv", "w", newline="") as f:
         w = csv.writer(f)
