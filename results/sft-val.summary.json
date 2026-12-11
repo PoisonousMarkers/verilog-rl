@@ -1,0 +1,20 @@
+{
+  "tag": "sft-val",
+  "model": "runs/sft/merged",
+  "lora": null,
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.5773,
+  "pass@5": 0.701,
+  "status_counts": {
+    "pass": 280,
+    "fail": 137,
+    "no_code": 8,
+    "compile_error": 60
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.116,
+  "generation_seconds": 64.6
+}

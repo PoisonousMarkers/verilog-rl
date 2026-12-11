@@ -1,0 +1,21 @@
+{
+  "tag": "rl-300-val-n20",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/evaluated/step-300",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6134,
+  "pass@20": 0.7835,
+  "status_counts": {
+    "pass": 1190,
+    "fail": 574,
+    "compile_error": 166,
+    "no_code": 7,
+    "timeout": 3
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.041,
+  "generation_seconds": 148.2
+}

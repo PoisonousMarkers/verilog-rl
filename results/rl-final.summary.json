@@ -1,0 +1,21 @@
+{
+  "tag": "rl-final",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/final_adapter",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2447,
+  "pass@5": 0.3684,
+  "status_counts": {
+    "pass": 186,
+    "fail": 450,
+    "compile_error": 104,
+    "timeout": 1,
+    "no_code": 19
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.012,
+  "generation_seconds": 86.3
+}

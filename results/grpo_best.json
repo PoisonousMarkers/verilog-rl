@@ -1,0 +1,44 @@
+{
+  "step": "500",
+  "pass@1 n=5": 0.6247,
+  "pass@1 n=20": 0.6206,
+  "compile_errors": 129,
+  "adapter": "runs/grpo/evaluated/step-500",
+  "rescored": [
+    {
+      "step": "500",
+      "pass@1 n=5": 0.6247,
+      "pass@1 n=20": 0.6206,
+      "compile_errors": 129,
+      "adapter": "runs/grpo/evaluated/step-500"
+    },
+    {
+      "step": "final",
+      "pass@1 n=5": 0.6206,
+      "pass@1 n=20": 0.618,
+      "compile_errors": 130,
+      "adapter": "runs/grpo/final_adapter"
+    },
+    {
+      "step": "400",
+      "pass@1 n=5": 0.6165,
+      "pass@1 n=20": 0.618,
+      "compile_errors": 134,
+      "adapter": "runs/grpo/evaluated/step-400"
+    },
+    {
+      "step": "300",
+      "pass@1 n=5": 0.6247,
+      "pass@1 n=20": 0.6134,
+      "compile_errors": 166,
+      "adapter": "runs/grpo/evaluated/step-300"
+    }
+  ],
+  "baseline": {
+    "tag": "sft",
+    "n=5": 0.5773,
+    "n=20": 0.5624
+  },
+  "selection": "validation only; candidates within 1.5 points of the best n=5 pass@1 re-scored at n=20; ties -> fewer compile errors, then earlier step",
+  "merged": "runs/grpo/merged-best"
+}

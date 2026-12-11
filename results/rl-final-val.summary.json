@@ -1,0 +1,21 @@
+{
+  "tag": "rl-final-val",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/final_adapter",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.6206,
+  "pass@5": 0.732,
+  "status_counts": {
+    "pass": 301,
+    "fail": 150,
+    "compile_error": 31,
+    "timeout": 1,
+    "no_code": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.016,
+  "generation_seconds": 53.2
+}
