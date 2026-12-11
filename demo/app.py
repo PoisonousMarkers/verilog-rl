@@ -195,6 +195,7 @@ THEME = gr.themes.Base(primary_hue="violet", neutral_hue="slate",
 HEAD = """<script>(function(){const u=new URL(location.href);if(u.searchParams.get('__theme')!=='dark'){u.searchParams.set('__theme','dark');location.replace(u.href);}})();</script>"""
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(line_buffering=True)  # so "Running on local URL" reaches log files promptly
     if os.environ.get("VRL_WARM", "1") == "1" and BACKEND.name == "transformers":
         print("Loading models…", flush=True)
         BACKEND.warm([SLOTS["rl"], SLOTS["base"]])
