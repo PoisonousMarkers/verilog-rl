@@ -36,3 +36,7 @@ if [ -f data/train_rl.split.jsonl ] && { [ ! -f data/train_rl.area.jsonl ] || [ 
      [ data/train_rl.split.jsonl -nt data/train_rl.area.jsonl ]; }; then
   python -m scripts.make_area_data
 fi
+# Area stage v3 (optimizer task) data, built only once area stage v2 has finished without a clear size gain.
+if [ -f data/train_rl.area.jsonl ] && [ ! -f data/train_rl.opt.jsonl ]; then
+  python -m scripts.make_opt_data --only-if-area2-flat
+fi

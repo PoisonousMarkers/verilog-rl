@@ -46,3 +46,4 @@ data/*.clean.jsonl
 data/*.split.jsonl
 data/*.area.jsonl
 data/val_area.jsonl
+data/*.opt.jsonl

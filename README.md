@@ -111,6 +111,7 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/size_stats.py` | Size vs reference on problems whose reference has >= 16 LUTs+FFs (median, mean, % smaller) |
 | `scripts/make_area_data.py` | Area-stage data: RL problems with reference >= 16 LUTs+FFs, 200 held out as a size set (`data/val_area.jsonl`) |
 | `scripts/area_baselines.sh` | Size baselines on `val_area` (SFT, correctness model, area stage v1) |
+| `scripts/make_opt_data.py` | Optimizer-task data (spec + correct reference, "rewrite it smaller"), built only if area v2 shows no clear size gain |
 | `jobs/*.env` | One file per training stage: SFT, GRPO (correctness), GRPO (area), GRPO (area v2) |
 | `setup/*.sh` | WSL setup, baseline runner with VRAM logging, training smoke-test watcher and status probe |
 | `tests/` | CPU tests for the reward pipeline (run in CI on every push) |
@@ -164,7 +165,7 @@ while you use the PC. **The smoke-test adapter is throwaway: it trains on benchm
 
 ### 5. Training queue
 
-`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area grpo-area2"`); each is a file in `jobs/`.
+`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area grpo-area2 grpo-area3"`); each is a file in `jobs/`.
 Check the data first, then let the queue run:
 
 ```bash
@@ -179,6 +180,7 @@ python -m scripts.check_data data/val_rl.jsonl    --kind rl  --clean data/val_rl
 | `grpo` | `runs/sft/merged` | `train_rl.split.jsonl`, area weight 0 | evals every 100 steps (`rl-<step>`, `rl-<step>-val`); best by validation merged to `runs/grpo/merged-best` |
 | `grpo-area` | `runs/grpo/merged-best` | `train_rl.split.jsonl`, area weight 0.3 | evals every 100 steps (`area-<step>`), then `results/pass_vs_luts.csv` |
 | `grpo-area2` | `runs/grpo/merged-best` | `train_rl.area.jsonl` (reference >= 16 LUTs+FFs, 1,812 problems), area weight 0.5 | evals every 100 steps (`area2-<step>`, plus the held-out size set `val_area.jsonl`, 200 problems); the smallest designs on `val_area` among checkpoints within 1.5 points of the correctness model's validation pass@1 are merged to `runs/grpo-area2/merged-best` |
+| `grpo-area3` (only if v2 shows no clear size gain) | `runs/grpo/merged-best` | `train_rl.opt.jsonl`: optimizer task, rewrite a given correct design with fewer LUTs+FFs | evals every 100 steps on `val_area.opt.jsonl` (`area3-<step>-opt`); baseline: correctness model zero-shot (`rl-500-opt-n20`) |
 
 A stage whose data file is missing waits quietly; the next login tries again.
 

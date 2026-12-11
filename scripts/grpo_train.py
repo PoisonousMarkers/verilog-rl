@@ -32,7 +32,7 @@ from trl import GRPOConfig, GRPOTrainer  # noqa: E402
 
 from vrl.dataset import load_verilogeval  # noqa: E402
 from vrl.prompting import chat_messages  # noqa: E402
-from vrl.reward import make_reward_fn  # noqa: E402
+from vrl.reward import make_opt_reward_fn, make_reward_fn  # noqa: E402
 
 _STOP_REQUESTED = False
 
@@ -138,6 +138,9 @@ def main():
                     help="vLLM share of VRAM. Windows keeps ~1 GB of the 4060 for the desktop; raise slowly.")
     ap.add_argument("--area-weight", type=float, default=0.0, help="week 5: LUT/FF reward weight (e.g. 0.3)")
     ap.add_argument("--reward-workers", type=int, default=8)
+    ap.add_argument("--reward", choices=["spec", "opt"], default="spec",
+                    help="spec: write from a spec (correctness + --area-weight). opt: rewrite a given correct design "
+                         "smaller (data from scripts/make_opt_data.py; see vrl.reward.score_opt)")
     a = ap.parse_args()
     if not (a.smoke or a.data):
         ap.error("give --data or --smoke")
@@ -171,7 +174,8 @@ def main():
     )
     trainer = GRPOTrainer(
         model=model, processing_class=tok, args=cfg, train_dataset=ds,
-        reward_funcs=[make_reward_fn(a.area_weight, a.reward_workers)],
+        reward_funcs=[make_opt_reward_fn(a.reward_workers) if a.reward == "opt"
+                      else make_reward_fn(a.area_weight, a.reward_workers)],
         callbacks=[PauseAndStats(parse_deadline(a.stop_at), out / "session_stats.json", a.stop_every)],
     )
     ck = latest_checkpoint(out)
