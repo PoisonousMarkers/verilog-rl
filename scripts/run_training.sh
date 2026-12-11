@@ -13,6 +13,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; source train.env; set +a   # export, so env settings like UNSLOTH_VLLM_STANDBY reach Python
 mkdir -p logs runs
+exec > >(tee -a logs/queue.log) 2>&1   # keep a record of what the login and poll tasks did
+echo "== $(date "+%F %T") run_training.sh ${1:-}"
 exec 9>"runs/.lock"
 if ! flock -n 9; then echo "training already running"; exit 0; fi
 # windows/pause_training.ps1 leaves runs/PAUSED; the login task and resume_training.ps1 pass "resume" to clear it.
@@ -60,7 +62,7 @@ run_job() {  # runs inside a subshell with the job's variables
   while [ ! -f "$dir/DONE" ]; do
     if [ -f "$dir/EVAL_DUE" ]; then run_eval_due "$dir" || return 20; fi
     [ -f runs/PAUSED ] && return 20
-    gpu_ok "$GPU_MEM" 1536 || return 30   # leave the GPU alone while something else (a game) is using it
+    gpu_ok "$GPU_MEM" 512 || return 30   # leave the GPU alone while something else (a game) is using it
     local log="logs/$RUN-$(date +%Y%m%d-%H%M%S).log"
     echo "[$job] starting/resuming $RUN ($TRAINER), log: $log"
     set +e
