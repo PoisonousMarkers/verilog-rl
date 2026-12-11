@@ -1,0 +1,11 @@
+{
+  "file": "data/train_rl.jsonl",
+  "kind": "rl",
+  "rows": 8157,
+  "kept": 8157,
+  "dropped": 0,
+  "drop_reasons": {},
+  "simulated": 8157,
+  "sim_pass": 8157,
+  "examples": []
+}

@@ -1,0 +1,11 @@
+{
+  "file": "data/val_rl.jsonl",
+  "kind": "rl",
+  "rows": 97,
+  "kept": 97,
+  "dropped": 0,
+  "drop_reasons": {},
+  "simulated": 97,
+  "sim_pass": 97,
+  "examples": []
+}

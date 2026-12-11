@@ -1,0 +1,11 @@
+{
+  "file": "data/train_sft.jsonl",
+  "kind": "sft",
+  "rows": 8157,
+  "kept": 8157,
+  "dropped": 0,
+  "drop_reasons": {},
+  "simulated": 0,
+  "sim_pass": 0,
+  "examples": []
+}
