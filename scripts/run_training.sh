@@ -22,12 +22,15 @@ bash scripts/prepare_data.sh   # pull new data and gate it (VerilogEval overlap,
 source .venv/bin/activate
 
 gpu_ok() {  # gpu_ok <fraction of the card> <extra MiB>: is enough VRAM free right now (e.g. no game running)?
-  local free total need
-  read -r free total < <(nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits | tr -d ',')
-  need=$(awk -v f="$1" -v t="$total" -v m="$2" 'BEGIN{printf "%d", f*t+m}')
-  if [ "$free" -lt "$need" ]; then
-    echo "[$RUN] GPU busy: $free MiB free, need $need MiB; trying again at the next poll (30 min)"; return 1
-  fi
+  local free total need try
+  # Check for up to 2 minutes: right after a trainer exits, the driver takes a moment to release its memory.
+  for try in 1 2 3 4 5 6 7 8; do
+    read -r free total < <(nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits | tr -d ',')
+    need=$(awk -v f="$1" -v t="$total" -v m="$2" 'BEGIN{printf "%d", f*t+m}')
+    [ "$free" -ge "$need" ] && return 0
+    sleep 15
+  done
+  echo "[$RUN] GPU busy: $free MiB free, need $need MiB; trying again at the next poll (30 min)"; return 1
 }
 
 run_eval_due() {  # evaluate the checkpoint named in EVAL_DUE (also after an eval that was interrupted)
