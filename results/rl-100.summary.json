@@ -1,0 +1,21 @@
+{
+  "tag": "rl-100",
+  "model": "runs/sft/merged",
+  "lora": "runs/grpo/checkpoint-100",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2145,
+  "pass@5": 0.3684,
+  "status_counts": {
+    "pass": 163,
+    "fail": 445,
+    "no_code": 21,
+    "compile_error": 129,
+    "timeout": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.065,
+  "generation_seconds": 99.6
+}
