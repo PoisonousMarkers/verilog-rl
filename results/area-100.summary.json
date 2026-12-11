@@ -1,0 +1,20 @@
+{
+  "tag": "area-100",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area/checkpoint-100",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2316,
+  "pass@5": 0.3618,
+  "status_counts": {
+    "pass": 176,
+    "fail": 450,
+    "compile_error": 116,
+    "no_code": 18
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.014,
+  "generation_seconds": 91.7
+}
