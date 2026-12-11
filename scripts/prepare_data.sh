@@ -24,3 +24,10 @@ for spec in "train_sft:sft" "train_rl:rl" "val_rl:rl"; do
     fi
   fi
 done
+# Keep SFT and RL problems disjoint (see scripts/split_data.py).
+if [ -f data/train_rl.clean.jsonl ] && [ -f data/train_sft.clean.jsonl ]; then
+  if [ ! -f data/train_rl.split.jsonl ] || [ data/train_rl.clean.jsonl -nt data/train_rl.split.jsonl ] || \
+     [ data/train_sft.clean.jsonl -nt data/train_sft.split.jsonl ]; then
+    python -m scripts.split_data && echo "[data] split SFT/RL problems"
+  fi
+fi
