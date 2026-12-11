@@ -3,15 +3,15 @@
 Verilog problems for GRPO, in the same format as the VerilogEval v2 harness in `vrl/`:
 a spec that asks for `module TopModule`, a reference solution `module RefModule`, and a testbench
 whose top module `tb` instantiates both and prints `Mismatches: N in M samples`.
-No VerilogEval or RTLLM problem is in it (see Decontamination).
+Problems overlapping VerilogEval or RTLLM were removed (see Decontamination).
 
 ## Files (in `data/`)
 
 | File | Rows | Use |
 |---|---|---|
-| `train_rl.jsonl` | __TRAIN__ | `scripts/grpo_train.py --data data/train_rl.jsonl` |
-| `val_rl.jsonl` | __VAL__ | held-out problems from the same pool, for watching reward during training |
-| `train_sft.jsonl` | __TRAIN__ | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
+| `train_rl.jsonl` | 8,427 | `scripts/grpo_train.py --data data/train_rl.jsonl` |
+| `val_rl.jsonl` | 100 | held-out problems from the same pool, for watching reward during training |
+| `train_sft.jsonl` | 8,427 | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
 | `dataset_stats.json` | | counts by source, difficulty and every drop reason |
 
 RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs + FFs of the reference, as
@@ -19,7 +19,17 @@ RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs +
 (`easy`/`medium`/`hard`), `kind` (`comb`/`seq`), `ref_synth` (full Yosys counts) and `samples`.
 `grpo_train.py` reads only the first four.
 
-__SUMMARY__
+## Contents
+
+8,527 problems: 6,767 from VeriThoughts and 1,760 from CodeV-R1;
+5,491 combinational and 3,036 sequential; heuristic difficulty
+5,249 easy / 2,512 medium / 766 hard.
+Median reference is 5 LUT+FF and ~360 characters; 185 references have `ref_size` 0
+(no LUTs or flops after mapping, e.g. pure wiring). 13,202 candidates went in; the biggest drop reasons were
+exact duplicates, over-long specs, HDLBits-style `top_module` designs, constant-output references, and
+373 decontamination hits, including 55 problems whose reference passes a VerilogEval v2 testbench
+(the same circuit under a reworded description). Every row was re-checked: the reference passes its own
+testbench through `vrl/sim.py`, and a random 150 were re-simulated from the written files.
 
 ## Sources and licenses
 

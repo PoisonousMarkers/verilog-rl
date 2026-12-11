@@ -99,6 +99,7 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `vrl/sim.py` | Runs a candidate against a VerilogEval testbench, same flags and pass rule as the official flow |
 | `vrl/synth.py` | Yosys `synth_xilinx` for 7-series: LUTs, flip-flops, carry, DSP, BRAM, logic depth |
 | `vrl/reward.py` | GRPO reward: 1.0 pass, 0.1 compiles but fails, 0 otherwise, plus an optional size bonus for passing designs |
+| `dataset/` | Builds the RL training set (`data/train_rl.jsonl`, `val_rl.jsonl`, `train_sft.jsonl`) from CodeV-R1 and VeriThoughts: generated testbenches, decontaminated against VerilogEval and RTLLM. See `dataset/README.md` |
 | `scripts/check_refs.py` | Runs every reference solution through the harness (should be ~100%) and records reference sizes |
 | `scripts/eval_model.py` | pass@1 / pass@5 and size-vs-reference for any model or LoRA checkpoint (vLLM) |
 | `scripts/sft_train.py` | SFT warm-up (Unsloth 4-bit QLoRA, TRL SFTTrainer), same pause/resume design; merges to 16-bit at the end |

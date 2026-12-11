@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from dataset.decontam import Benchmarks, code_tokens, ngrams  # noqa: E402
-from dataset.problem import build  # noqa: E402
+from dataset.problem import _clean_desc, _clean_desc_v1, build  # noqa: E402
 from dataset.tbgen import Reject, pick_top, strip_comments  # noqa: E402
 
 MAX_SPEC_CHARS = 2200   # ~ 600 Qwen tokens of English + interface list (prompt budget is 768 incl. template)
@@ -171,6 +171,7 @@ def main():
     ap.add_argument("--sources", default="codev-r1-rl,verithoughts,codev-r1-sft")
     ap.add_argument("--max-per-source", type=int, default=0)
     ap.add_argument("--val-size", type=int, default=100)
+    ap.add_argument("--time-limit", type=float, default=0, help="stop building after this many seconds (resumable)")
     a = ap.parse_args()
     raw, out, work = Path(a.raw), Path(a.out), Path(a.work)
     out.mkdir(parents=True, exist_ok=True)
@@ -222,26 +223,68 @@ def main():
             kept.append(it)
     print(f"after cheap filters + decontam: {len(kept)} / {len(items)}", flush=True)
 
-    rows = []
+    # Per-problem results are cached in work/results.jsonl so an interrupted build resumes where it stopped.
+    cache_path = work / "results.jsonl"
+    done = {}
+    if cache_path.exists():
+        for l in open(cache_path):
+            try:
+                r = json.loads(l)
+                done[r["id"]] = r
+            except (json.JSONDecodeError, KeyError):
+                continue
+    todo = [it for it in kept if it["id"] not in done]
+    print(f"cached: {len(done)}, to build: {len(todo)}", flush=True)
     t0 = time.time()
-    with ProcessPoolExecutor(a.workers, initializer=_init, initargs=(a.verilog_eval, a.codev_tb)) as ex:
-        futs = {ex.submit(_worker, (it,)): it for it in kept}
-        for n, f in enumerate(as_completed(futs), 1):
-            it = futs[f]
+    finished = True
+    with open(cache_path, "a") as cache, \
+            ProcessPoolExecutor(a.workers, initializer=_init, initargs=(a.verilog_eval, a.codev_tb)) as ex:
+        futs, pending = {}, iter(todo)
+        def submit_next():
+            it = next(pending, None)
+            if it is not None:
+                futs[ex.submit(_worker, (it,))] = it
+        for _ in range(a.workers * 4):
+            submit_next()
+        n = 0
+        while futs:
+            f = next(as_completed(futs))
+            futs.pop(f)
             iid, row, reason, dt = f.result()
-            if row:
-                if len(row["spec"]) > MAX_SPEC_CHARS:
-                    reason = "spec length after interface"
-                elif row["ref_size"] > MAX_REF_SIZE:
-                    reason = "ref_size > %d LUT+FF" % MAX_REF_SIZE
-                else:
-                    rows.append(row)
-            if reason:
-                key = reason.split("~")[0] if reason.startswith("decontam") else re.sub(r"[`'\"].*", "", reason)[:40]
-                stats[(it["source"], key)] += 1
-                drops.write(json.dumps({"id": iid, "reason": reason}) + "\n")
+            cache.write(json.dumps({"id": iid, "row": row, "reason": reason}) + "\n")
+            cache.flush()
+            done[iid] = {"id": iid, "row": row, "reason": reason}
+            n += 1
+            if a.time_limit and time.time() - t0 > a.time_limit:
+                finished = False
+            else:
+                submit_next()
             if n % 200 == 0:
-                print(f"  {n}/{len(kept)} built, {len(rows)} ok, {time.time() - t0:.0f}s", flush=True)
+                print(f"  {n}/{len(todo)} built this run, {time.time() - t0:.0f}s", flush=True)
+    if not finished or any(it["id"] not in done for it in kept):
+        print(f"stopped at the time limit: {sum(it['id'] in done for it in kept)}/{len(kept)} built; rerun to resume")
+        return
+    rows = []
+    src_of = {it["id"]: it["source"] for it in kept}
+    for it in kept:
+        r = done[it["id"]]
+        row, reason = r["row"], r["reason"]
+        if row:
+            # specs cached by an earlier build used a blunter module-name replacement: redo that part
+            old = _clean_desc_v1(it["desc"], row["top"])
+            i = row["spec"].rfind(old)
+            if i >= 0:
+                row["spec"] = row["spec"][:i] + _clean_desc(it["desc"], row["top"]) + "\n"
+            if len(row["spec"]) > MAX_SPEC_CHARS:
+                reason = "spec length after interface"
+            elif row["ref_size"] > MAX_REF_SIZE:
+                reason = "ref_size > %d LUT+FF" % MAX_REF_SIZE
+            else:
+                rows.append(row)
+        if reason:
+            key = reason.split("~")[0] if reason.startswith("decontam") else re.sub(r"[`'\"(\[].*", "", reason)[:40]
+            stats[(src_of[it["id"]], key)] += 1
+            drops.write(json.dumps({"id": it["id"], "reason": reason}) + "\n")
     drops.close()
 
     # near-duplicate removal on (interface, behaviour-agnostic) code 6-gram Jaccard >= 0.8 within the set

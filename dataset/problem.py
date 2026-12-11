@@ -19,6 +19,18 @@ HEADER = ("I would like you to implement a module named TopModule with the follo
 
 
 def _clean_desc(desc: str, top: str) -> str:
+    """Point the description at TopModule. A quoted or code-formatted name is always replaced; a bare word
+    only when it looks like an identifier (has '_', a digit or inner capitals), so a module named `NOT`
+    or `adder` doesn't turn ordinary English into 'TopModule'."""
+    d = desc.strip()
+    d = re.sub(rf"([`'\"]){re.escape(top)}\1", r"\1TopModule\1", d)
+    d = re.sub(rf"\b(module|named|called|name)(\s+){re.escape(top)}(?![A-Za-z0-9_])", r"\1\2TopModule", d)
+    if re.search(r"[_0-9]|[a-z][A-Z]", top):
+        d = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(top)}(?![A-Za-z0-9_])", "TopModule", d)
+    return d.strip()
+
+
+def _clean_desc_v1(desc: str, top: str) -> str:
     d = desc.strip()
     d = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(top)}(?![A-Za-z0-9_])", "TopModule", d)
     return d.strip()
