@@ -15,7 +15,7 @@ from scripts.size_stats import MIN_REF, size_stats
 
 
 def step_of(tag: str) -> int:
-    m = re.search(r"-(\d+)(?:-val|-varea)?(?:-n\d+)?$", tag)
+    m = re.search(r"-(\d+)(?:-val|-varea|-opt|-bloat)?(?:-n\d+)?$", tag)
     return int(m.group(1)) if m else -1
 
 

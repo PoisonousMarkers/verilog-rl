@@ -47,3 +47,7 @@ data/*.split.jsonl
 data/*.area.jsonl
 data/val_area.jsonl
 data/*.opt.jsonl
+data/*.bloat*.jsonl
+data/*.bloatmix.jsonl
+data/bloat_gen.*.jsonl
+results/bloatgen-*.samples.jsonl

@@ -1,0 +1,14 @@
+{
+  "tag": "rl-500-opt-n20",
+  "data": "data/val_area.opt.jsonl",
+  "samples": 3920,
+  "pass@1": 0.5367,
+  "passing": 2104,
+  "copy_rate": 0.4786,
+  "size_vs_input_mean": 1.0478,
+  "size_vs_ref_mean": 1.0478,
+  "smaller_than_input_raw": 0.0304,
+  "smaller_than_input_verified": 0.0285,
+  "reached_ref_size_verified": 0.0285,
+  "smaller_unproven": 4
+}

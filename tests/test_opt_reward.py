@@ -2,7 +2,7 @@
 import pytest
 
 from vrl.equiv import check_equiv
-from vrl.reward import make_opt_reward_fn, rank_bonus, score_opt
+from vrl.reward import make_opt_reward_fn, normalize_code, rank_bonus, score_opt, score_opt2
 
 from .conftest import fenced, needs_iverilog, needs_yosys
 
@@ -99,3 +99,64 @@ def test_reward_fn_denies_and_logs(tmp_path):
     assert out[0] > 1.0 and out[1] == pytest.approx(1.0)
     assert "p1" in (tmp_path / "hack.md").read_text()
     assert '"bonus_denied": 1' in (tmp_path / "counts.json").read_text()
+
+
+# --- v2 (area stage v4): size is measured against the design given in the prompt -------------------------------
+
+SAME_REFORMATTED = """// same design, different layout
+module TopModule (input [7:0] a,
+                  input [7:0] b,
+                  output [7:0] y);
+  /* sum */ assign y = b + a;
+endmodule
+"""
+
+
+def test_normalize_code_ignores_layout_and_comments():
+    assert normalize_code(SAME) == normalize_code(SAME_REFORMATTED)
+    assert normalize_code(SAME) != normalize_code(DROPS_BIT)
+
+
+def test_rank_bonus_skips_copies():
+    res = [r("pass", 9, copy=True), r("pass", 6), r("pass", 8)]
+    assert rank_bonus([[0, 1, 2]], res) == [0.0, 0.2, -0.2]
+
+
+@needs_iverilog
+@needs_yosys
+def test_score_opt2_levels():
+    t = HTEST
+    # A copy of the given design, even reformatted: 0.4.
+    assert score_opt2(fenced(SAME_REFORMATTED), t, HREF, 1000, SAME, 1000)["reward"] == pytest.approx(0.4)
+    # Not a copy, not smaller than the given design: 0.7.
+    big = score_opt2(fenced(SAME), t, HREF, 1, "module TopModule(); endmodule", 1)
+    assert big["reward"] == pytest.approx(0.7) and not big.get("copy")
+    # Smaller than the given design and proven equivalent: 1.0 + reduction bonus (capped at 0.5) ...
+    smaller = score_opt2(fenced(SAME), t, HREF, 1, "module TopModule(); endmodule", 1000)
+    assert smaller["reward"] == pytest.approx(1.0 + 0.5 * (1000 - smaller["size"]) / 1000)
+    # ... + 0.2 when it also reaches the reference size.
+    at_ref = score_opt2(fenced(SAME), t, HREF, 1000, "module TopModule(); endmodule", 1000)
+    assert at_ref["at_ref"] and at_ref["reward"] == pytest.approx(smaller["reward"] + 0.2)
+    # Smaller but not equivalent (drops a bit the testbench never checks): plain 0.7, flagged.
+    hack = score_opt2(fenced(DROPS_BIT), t, HREF, 1000, "module TopModule(); endmodule", 1000)
+    assert hack["unverified"] and hack["reward"] == pytest.approx(0.7)
+    # Failing and broken designs.
+    wrong = "module TopModule (input [7:0] a, input [7:0] b, output [7:0] y);\n  assign y = a - b;\nendmodule\n"
+    assert score_opt2(fenced(wrong), t, HREF, 1000, SAME, 1000)["reward"] == pytest.approx(0.1)
+    assert score_opt2("no code", t, HREF, 1000, SAME, 1000)["reward"] == 0.0
+
+
+@needs_iverilog
+@needs_yosys
+def test_opt2_reward_fn_copy_vs_rewrite(tmp_path):
+    fn = make_opt_reward_fn(workers=2, hacking_log=str(tmp_path / "hack.md"),
+                            counts_file=str(tmp_path / "counts.json"), version=2)
+    prompt = [{"role": "user", "content": "optimize"}]
+    given = "module TopModule(); endmodule"
+    out = fn([prompt] * 3, [fenced(SAME), fenced(SAME), fenced(DROPS_BIT)], [HTEST] * 3, [HREF] * 3,
+             ref_size=[1000] * 3, id=["p"] * 3, input_code=[SAME, given, given], input_size=[1000, 1000, 1000])
+    assert out[0] == pytest.approx(0.4)          # copy
+    assert out[1] > 1.2                          # proven smaller rewrite, at reference size
+    assert out[2] == pytest.approx(0.7)          # unproven smaller rewrite
+    counts = (tmp_path / "counts.json").read_text()
+    assert '"copies": 1' in counts and '"bonus_denied": 1' in counts

@@ -6,6 +6,7 @@ clipped to [-area_weight, +area_weight]. Gating on correctness stops the model t
 optimization (area stage v3): the prompt includes a correct reference to rewrite smaller; see score_opt.
 """
 import json
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -79,15 +80,59 @@ def score_opt(text: str, test: str, ref: str, ref_size: int | None, bonus_weight
     return out
 
 
+_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+
+
+def normalize_code(code: str) -> str:
+    """Code with comments and all whitespace removed: two designs that differ only in layout compare equal."""
+    return re.sub(r"\s+", "", _COMMENT.sub("", code or ""))
+
+
+def score_opt2(text: str, test: str, ref: str, ref_size: int | None, input_code: str, input_size: int | None,
+               bonus_weight: float = 0.5, ref_bonus: float = 0.2, verify: bool = True) -> dict:
+    """Optimization reward v2 (area stage v4): size is measured against the design given in the prompt.
+
+    no code or compile error 0; fails the testbench 0.1; passes but is a copy of the given design (same text once
+    comments and whitespace are removed) 0.4; passes, not a copy, not smaller than the given design 0.7; passes,
+    smaller and proven equivalent to the reference 1.0 + bonus_weight x relative reduction vs the given design
+    (at most bonus_weight), + ref_bonus if it is also no bigger than the reference. A smaller design that is not
+    proven equivalent (counterexample, timeout, error) pays 0.7 and is marked "unverified". Copies take no part
+    in the rank term (see rank_bonus), so copying stays a flat 0.4 below any honest rewrite.
+    """
+    code = extract_verilog(text)
+    sim = simulate(code, test, ref)
+    if not sim.passed:
+        return {"reward": 0.1 if sim.status in ("fail", "timeout") else 0.0, "status": sim.status, "size": None,
+                "code": code}
+    if normalize_code(code) == normalize_code(input_code):
+        return {"reward": 0.4, "status": sim.status, "size": input_size, "code": code, "copy": True}
+    out = {"reward": 0.7, "status": sim.status, "size": None, "code": code}
+    syn = synthesize(code)
+    if syn is None:
+        return out
+    out["size"] = size = _size(syn)
+    if input_size and size < input_size:
+        eq = check_equiv(code, ref) if verify else {"equivalent": True, "result": "skipped"}
+        out["equiv"] = eq["result"]
+        if eq["equivalent"]:
+            out["reward"] = 1.0 + min(bonus_weight, bonus_weight * (input_size - size) / input_size)
+            if ref_size and size <= ref_size:
+                out["reward"] += ref_bonus
+                out["at_ref"] = True
+        else:
+            out["unverified"] = True
+    return out
+
+
 def rank_bonus(groups: list[list[int]], results: list[dict], amount: float = 0.2) -> list[float]:
     """Within each group of samples for one prompt: among passing samples with a known size, +amount to the
     smallest and -amount to the largest, when their sizes differ. GRPO advantages are relative within a group,
     so this makes any size difference between correct samples count. Smaller designs that were not proven
-    equivalent ("unverified") take no part: they get neither bonus nor penalty."""
+    equivalent ("unverified") and copies of the given design take no part: they get neither bonus nor penalty."""
     extra = [0.0] * len(results)
     for idx in groups:
         sized = [i for i in idx if results[i]["status"] == "pass" and results[i]["size"] is not None
-                 and not results[i].get("unverified")]
+                 and not results[i].get("unverified") and not results[i].get("copy")]
         if len(sized) < 2:
             continue
         lo, hi = min(results[i]["size"] for i in sized), max(results[i]["size"] for i in sized)
@@ -102,14 +147,16 @@ def rank_bonus(groups: list[list[int]], results: list[dict], amount: float = 0.2
 
 
 def make_opt_reward_fn(workers: int = 8, bonus_weight: float = 0.5, rank_amount: float = 0.2,
-                       hacking_log: str = "results/reward_hacking.md", counts_file: str = "results/opt_reward_counts.json"):
+                       hacking_log: str = "results/reward_hacking.md", counts_file: str = "results/opt_reward_counts.json",
+                       version: int = 1):
     """GRPO reward for the optimization task (see score_opt and rank_bonus). Samples of one prompt are grouped by
     their prompt, so the rank term does not depend on how TRL orders the batch.
 
     Every smaller-but-unproven sample is appended to hacking_log (problem id, sizes, check result, code), and
     running totals (smaller samples, bonuses paid, bonuses denied by reason) go to counts_file and the log."""
     pool = ThreadPoolExecutor(max_workers=workers)
-    counts = {"samples": 0, "passed": 0, "smaller": 0, "bonus_paid": 0, "bonus_denied": 0, "denied_by": {}}
+    counts = {"samples": 0, "passed": 0, "copies": 0, "smaller": 0, "bonus_paid": 0, "at_ref": 0, "bonus_denied": 0,
+              "denied_by": {}}
     # Training restarts at every periodic eval: keep counting from where the last session stopped.
     if counts_file and Path(counts_file).exists():
         try:
@@ -125,14 +172,19 @@ def make_opt_reward_fn(workers: int = 8, bonus_weight: float = 0.5, rank_amount:
             if new:
                 f.write("# Reward hacking log\n\nSamples that passed the testbench and synthesized smaller than the "
                         "reference but were not proven equivalent (Yosys miter + SAT), so they got no size bonus.\n\n")
-            f.write(f"## {time.strftime('%Y-%m-%d %H:%M')} {pid}: size {r['size']} vs reference {ref_size} "
+            f.write(f"## {time.strftime('%Y-%m-%d %H:%M')} {pid}: size {r['size']} vs given design {ref_size} "
                     f"({r.get('equiv')})\n\n```verilog\n{r['code'].strip()}\n```\n\n")
 
-    def reward_fn(prompts, completions, test, ref, ref_size=None, id=None, **kwargs):
+    def reward_fn(prompts, completions, test, ref, ref_size=None, id=None, input_code=None, input_size=None, **kwargs):
         sizes = ref_size if ref_size is not None else [None] * len(completions)
         ids = id if id is not None else [""] * len(completions)
-        futs = [pool.submit(score_opt, _text(c), t, r, s, bonus_weight)
-                for c, t, r, s in zip(completions, test, ref, sizes)]
+        if version == 2:
+            futs = [pool.submit(score_opt2, _text(c), t, r, s, ic, isz, bonus_weight)
+                    for c, t, r, s, ic, isz in zip(completions, test, ref, sizes, input_code, input_size)]
+            sizes = input_size  # the hacking log reports sizes against the given design
+        else:
+            futs = [pool.submit(score_opt, _text(c), t, r, s, bonus_weight)
+                    for c, t, r, s in zip(completions, test, ref, sizes)]
         results = [f.result() for f in futs]
         groups: dict[str, list[int]] = {}
         for i, p in enumerate(prompts):
@@ -142,6 +194,8 @@ def make_opt_reward_fn(workers: int = 8, bonus_weight: float = 0.5, rank_amount:
             counts["samples"] += len(results)
             for r in results:
                 counts["passed"] += r["status"] == "pass"
+                counts["copies"] += bool(r.get("copy"))
+                counts["at_ref"] += bool(r.get("at_ref"))
                 if "equiv" in r:
                     counts["smaller"] += 1
                     if r.get("unverified"):

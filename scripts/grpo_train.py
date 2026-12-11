@@ -100,7 +100,9 @@ def load_rows(a) -> list[dict]:
         return [{"prompt": chat_messages(p.prompt), "test": p.test, "ref": p.ref, "ref_size": 0} for p in probs]
     rows = [json.loads(l) for l in open(a.data)]
     return [{"prompt": chat_messages(r["spec"]), "test": r["test"], "ref": r["ref"],
-             "ref_size": int(r.get("ref_size") or 0), "id": str(r.get("id") or r.get("name") or i)}
+             "ref_size": int(r.get("ref_size") or 0), "id": str(r.get("name") or r.get("id") or i),
+             # optimization task v2: the design given in the prompt, which the reward measures against
+             **({"input_code": r["input_code"], "input_size": int(r["input_size"])} if "input_code" in r else {})}
             for i, r in enumerate(rows)]
 
 
@@ -139,7 +141,7 @@ def main():
                     help="vLLM share of VRAM. Windows keeps ~1 GB of the 4060 for the desktop; raise slowly.")
     ap.add_argument("--area-weight", type=float, default=0.0, help="week 5: LUT/FF reward weight (e.g. 0.3)")
     ap.add_argument("--reward-workers", type=int, default=8)
-    ap.add_argument("--reward", choices=["spec", "opt"], default="spec",
+    ap.add_argument("--reward", choices=["spec", "opt", "opt2"], default="spec",
                     help="spec: write from a spec (correctness + --area-weight). opt: rewrite a given correct design "
                          "smaller (data from scripts/make_opt_data.py; see vrl.reward.score_opt)")
     a = ap.parse_args()
@@ -175,7 +177,8 @@ def main():
     )
     trainer = GRPOTrainer(
         model=model, processing_class=tok, args=cfg, train_dataset=ds,
-        reward_funcs=[make_opt_reward_fn(a.reward_workers) if a.reward == "opt"
+        reward_funcs=[make_opt_reward_fn(a.reward_workers, version=2, counts_file="results/opt2_reward_counts.json") if a.reward == "opt2"
+                      else make_opt_reward_fn(a.reward_workers) if a.reward == "opt"
                       else make_reward_fn(a.area_weight, a.reward_workers)],
         callbacks=[PauseAndStats(parse_deadline(a.stop_at), out / "session_stats.json", a.stop_every)],
     )
