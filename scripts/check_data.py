@@ -22,8 +22,15 @@ from vrl.sim import simulate
 from vrl.synth import synthesize
 
 
+# VerilogEval's fixed opening sentence and its interface lines ("- input  clk") appear in every spec written
+# in its style, so they are removed before comparing specs; only the task description is compared.
+_VE_BOILER = re.compile(r"I would like you to implement a module named TopModule with the following\s+interface\.\s+"
+                        r"All input and output ports are one bit unless otherwise\s+specified\.|^\s*-\s*(input|output)\b.*$",
+                        re.M)
+
+
 def norm_text(s: str) -> list[str]:
-    return re.findall(r"[a-z0-9_]+", s.lower())
+    return re.findall(r"[a-z0-9_]+", _VE_BOILER.sub(" ", s).lower())
 
 
 def norm_code(s: str) -> list[str]:
@@ -36,7 +43,12 @@ def ngrams(toks: list[str], n: int) -> set[tuple]:
 
 
 def rl_ref_as_top(ref: str) -> str:
-    return re.sub(r"\bmodule\s+RefModule\b", "module TopModule", ref, count=1)
+    """RefModule renamed to TopModule. dataset/build.py suffixes a reference's submodules with `_ref` so a
+    candidate can define its own; strip that suffix here too, or the copy clashes with the reference."""
+    top = re.sub(r"\bmodule\s+RefModule\b", "module TopModule", ref, count=1)
+    for name in set(re.findall(r"\bmodule\s+([A-Za-z_][A-Za-z0-9_$]*)_ref\b", ref)):
+        top = re.sub(rf"(?<![A-Za-z0-9_$]){re.escape(name)}_ref(?![A-Za-z0-9_$])", name, top)
+    return top
 
 
 def sim_job(job):

@@ -9,9 +9,9 @@ Problems overlapping VerilogEval or RTLLM were removed (see Decontamination).
 
 | File | Rows | Use |
 |---|---|---|
-| `train_rl.jsonl` | 8,427 | `scripts/grpo_train.py --data data/train_rl.jsonl` |
-| `val_rl.jsonl` | 100 | held-out problems from the same pool, for watching reward during training |
-| `train_sft.jsonl` | 8,427 | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
+| `train_rl.jsonl` | 8,157 | `scripts/grpo_train.py --data data/train_rl.jsonl` |
+| `val_rl.jsonl` | 97 | held-out problems from the same pool, for watching reward during training |
+| `train_sft.jsonl` | 8,157 | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
 | `dataset_stats.json` | | counts by source, difficulty and every drop reason |
 
 RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs + FFs of the reference, as
@@ -21,15 +21,16 @@ RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs +
 
 ## Contents
 
-8,527 problems: 6,767 from VeriThoughts and 1,760 from CodeV-R1;
-5,491 combinational and 3,036 sequential; heuristic difficulty
-5,249 easy / 2,512 medium / 766 hard.
-Median reference is 5 LUT+FF and ~360 characters; 185 references have `ref_size` 0
+8,254 problems: 6,504 from VeriThoughts and 1,750 from CodeV-R1;
+5,268 combinational and 2,986 sequential; heuristic difficulty
+5,080 easy / 2,431 medium / 743 hard.
+Median reference is 5 LUT+FF and ~360 characters; 179 references have `ref_size` 0
 (no LUTs or flops after mapping, e.g. pure wiring). 13,202 candidates went in; the biggest drop reasons were
-exact duplicates, over-long specs, HDLBits-style `top_module` designs, constant-output references, and
-373 decontamination hits, including 55 problems whose reference passes a VerilogEval v2 testbench
-(the same circuit under a reworded description). Every row was re-checked: the reference passes its own
-testbench through `vrl/sim.py`, and a random 150 were re-simulated from the written files.
+exact duplicates, over-long specs, HDLBits-style `top_module` designs and constant-output references.
+Decontamination removed 373 candidates, including 55 whose reference passes a VerilogEval v2 testbench
+(the same circuit under a reworded description). A further 273 rows that `scripts/check_data.py` flags
+for a 20-token code overlap with a VerilogEval reference were removed too, so the training gate drops
+nothing: it passes all 8,157 training rows, simulation included.
 
 ## Sources and licenses
 
@@ -70,6 +71,8 @@ was never checked against the original, so a wrong reference would teach wrong b
    * Yosys `synth_xilinx` gives `ref_size`; references above 3,000 LUT+FF are dropped.
 5. **Near-duplicates** (code 6-gram Jaccard >= 0.8) removed, then a fixed shuffle (seed 3407) and the
    first 100 rows become `val_rl.jsonl`.
+6. **Training gate**: rows that `scripts/check_data.py` would drop are removed (done by hand for this
+   release; rerun it on a rebuild).
 
 Difficulty is a heuristic from reference size, lines of code and sequential vs combinational; it has not
 been calibrated against the model. Before a long run it is worth sampling the base 1.5B model 4 times per

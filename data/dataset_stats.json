@@ -1,20 +1,20 @@
 {
-  "train": 8427,
-  "val": 100,
+  "train": 8157,
+  "val": 97,
   "by_source": {
-    "verithoughts": 6767,
-    "codev-r1-rl": 1760
+    "verithoughts": 6504,
+    "codev-r1-rl": 1750
   },
   "by_difficulty": {
-    "medium": 2512,
-    "easy": 5249,
-    "hard": 766
+    "easy": 5080,
+    "medium": 2431,
+    "hard": 743
   },
   "by_kind": {
-    "comb": 5491,
-    "seq": 3036
+    "comb": 5268,
+    "seq": 2986
   },
-  "ref_size_zero": 185,
+  "ref_size_zero": 179,
   "drops": {
     "verithoughts | duplicate": 971,
     "codev-r1-rl | spec length": 609,
@@ -193,6 +193,7 @@
     "verithoughts | ambiguous top ['clock_gate_1', 'clock_ga": 1,
     "verithoughts | ambiguous top ['not_gate', 'nand_or']": 1,
     "codev-r1-rl | yosys parse: d.sv:2: ERROR: syntax error": 1,
-    "codev-r1-rl | yosys parse: ERROR: Assert ": 1
+    "codev-r1-rl | yosys parse: ERROR: Assert ": 1,
+    "all | scripts/check_data.py VerilogEval code n-gram gate": 273
   }
 }
