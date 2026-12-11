@@ -1,0 +1,19 @@
+{
+  "tag": "base-0.5b",
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "lora": null,
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.0158,
+  "pass@5": 0.0526,
+  "status_counts": {
+    "compile_error": 587,
+    "fail": 116,
+    "pass": 12,
+    "no_code": 45
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.0,
+  "generation_seconds": 62.4
+}

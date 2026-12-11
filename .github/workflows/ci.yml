@@ -1,0 +1,54 @@
+name: reward-pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: CPU tests (Icarus + Yosys)
+    # Same Ubuntu release as the WSL2 training box, so iverilog 12.0 / yosys 0.33 match exactly.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Icarus Verilog and Yosys
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iverilog yosys
+          iverilog -V 2>&1 | head -1
+          yosys -V
+
+      - name: Install test dependencies
+        run: python -m pip install --quiet pytest ruff
+
+      - name: Lint (pyflakes-level errors only)
+        run: ruff check --select E9,F63,F7,F82 vrl scripts tests
+
+      - name: Shell scripts parse
+        run: for f in scripts/*.sh setup/*.sh; do bash -n "$f"; done
+
+      - name: Reward pipeline tests
+        run: python -m pytest -v
+
+      - name: No large files or weights in the repo
+        run: |
+          big=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2}')
+          weights=$(git ls-files | grep -Ei '\.(safetensors|bin|pt|pth|ckpt|gguf|onnx)$' || true)
+          if [ -n "$big$weights" ]; then
+            echo "::error::Keep weights and big data on Hugging Face, not in git:"; echo "$big"; echo "$weights"; exit 1
+          fi

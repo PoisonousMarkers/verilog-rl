@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Training outputs: checkpoints, adapters and logs stay local (publish adapters to Hugging Face instead)
+runs/
+logs/
+wandb/
+checkpoint-*/
+*_adapter/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+*.onnx
+
+# Raw generations are large; summaries (results/*.summary.json) are committed
+results/*.samples.jsonl
+
+# Large or third-party data: keep in data/ locally or on the Hugging Face Hub
+data/raw/
+data/cache/
+*.parquet
+*.arrow
+
+# Benchmark clone (cloned by setup/wsl_setup.sh to ~/verilog-eval; never vendor it)
+verilog-eval/
+
+# Local secrets
+.env
+*.token

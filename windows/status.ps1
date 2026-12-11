@@ -1,0 +1,2 @@
+param([string]$Distro = "Ubuntu-24.04", [string]$RepoInWsl = "~/verilog-rl")
+wsl.exe -d $Distro -- bash -lc "cd $RepoInWsl && source train.env && echo RUN=`$RUN && (pgrep -f scripts.grpo_train >/dev/null && echo 'state: running' || echo 'state: stopped') && cat runs/`$RUN/session_stats.json 2>/dev/null; echo; tail -n 5 `$(ls -t logs/*.log 2>/dev/null | head -1) 2>/dev/null; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv"

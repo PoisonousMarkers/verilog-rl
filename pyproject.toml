@@ -1,0 +1,18 @@
+[project]
+name = "verilog-rl"
+version = "0.1.0"
+description = "RL (GRPO) training of small LLMs for correct and compact Verilog, rewarded by Icarus simulation and Yosys synthesis"
+requires-python = ">=3.10"
+license = "MIT"
+
+# The reward pipeline (vrl/) needs only the standard library plus the iverilog and yosys binaries.
+# Training and evaluation dependencies (unsloth, vllm, trl, datasets) are installed by setup/wsl_setup.sh.
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
