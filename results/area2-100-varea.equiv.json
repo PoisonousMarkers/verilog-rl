@@ -1,0 +1,12 @@
+{
+  "tag": "area2-100-varea",
+  "passing": 317,
+  "smaller_raw": 23,
+  "smaller_verified": 22,
+  "frac_smaller_raw": 0.0726,
+  "frac_smaller_verified": 0.0694,
+  "checks": {
+    "proven": 22,
+    "error": 1
+  }
+}

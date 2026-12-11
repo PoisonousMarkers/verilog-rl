@@ -1,0 +1,21 @@
+{
+  "tag": "area2-200-varea",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area2/checkpoint-200",
+  "data": "data/val_area.jsonl",
+  "problems": 200,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.317,
+  "pass@5": 0.46,
+  "status_counts": {
+    "fail": 523,
+    "pass": 317,
+    "compile_error": 147,
+    "no_code": 10,
+    "timeout": 3
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.011,
+  "generation_seconds": 122.0
+}

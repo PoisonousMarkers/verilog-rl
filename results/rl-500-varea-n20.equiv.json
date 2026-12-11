@@ -1,0 +1,13 @@
+{
+  "tag": "rl-500-varea-n20",
+  "passing": 1294,
+  "smaller_raw": 82,
+  "smaller_verified": 79,
+  "frac_smaller_raw": 0.0634,
+  "frac_smaller_verified": 0.0611,
+  "checks": {
+    "proven": 79,
+    "counterexample": 1,
+    "error": 2
+  }
+}
