@@ -1,0 +1,3 @@
+tag,data,model,lora,step,problems,n,pass@1,pass@k,k,compile_error_frac,size_ratio_median,size_ratio_mean
+base-0.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-0.5B-Instruct,,-1,152,5,0.0158,0.0526,pass@5,0.7724,1.0,1.0
+base-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,,-1,152,5,0.1026,0.2303,pass@5,0.5,1.0,0.994

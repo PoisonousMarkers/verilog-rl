@@ -15,7 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from statistics import mean, median
 
-from vrl.dataset import load_verilogeval
+from vrl.dataset import Problem, load_verilogeval
 from vrl.extract import extract_verilog
 from vrl.metrics import pass_at_k
 from vrl.prompting import chat_messages
@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--verilog-eval", default=str(Path.home() / "verilog-eval"))
     ap.add_argument("--ref-stats", default="data/ref_stats.jsonl")
+    ap.add_argument("--data", default=None, help="evaluate on a JSONL (spec, test, ref, ref_size) instead of VerilogEval")
     ap.add_argument("--n", type=int, default=5)
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--max-tokens", type=int, default=1536)
@@ -50,9 +51,18 @@ def main():
     a = ap.parse_args()
 
     refs = {}
-    if Path(a.ref_stats).exists():
-        refs = {r["name"]: r for r in map(json.loads, open(a.ref_stats))}
-    probs = [p for p in load_verilogeval(a.verilog_eval) if not refs or refs.get(p.name, {}).get("status") == "pass"]
+    if a.data:
+        # Held-out JSONL (spec, test, ref, ref_size), e.g. data/val_rl.jsonl, instead of VerilogEval.
+        rows = [json.loads(l) for l in open(a.data) if l.strip()]
+        probs = [Problem(name=r.get("name") or f"row{i}", prompt=r["spec"], ref=r["ref"], test=r["test"])
+                 for i, r in enumerate(rows)]
+        refs = {p.name: {"status": "pass", "synth": {"luts": int(r.get("ref_size") or 0), "ffs": 0}}
+                for p, r in zip(probs, rows)}
+    else:
+        if Path(a.ref_stats).exists():
+            refs = {r["name"]: r for r in map(json.loads, open(a.ref_stats))}
+        probs = [p for p in load_verilogeval(a.verilog_eval)
+                 if not refs or refs.get(p.name, {}).get("status") == "pass"]
     if a.limit:
         probs = probs[: a.limit]
     print(f"{len(probs)} problems x {a.n} samples")
@@ -93,7 +103,8 @@ def main():
         if r["size"] is not None and ref and (ref["luts"] + ref["ffs"]) > 0:
             ratios.append(r["size"] / (ref["luts"] + ref["ffs"]))
 
-    summary = {"tag": a.tag, "model": a.model, "lora": a.lora, "problems": len(probs), "n": a.n,
+    summary = {"tag": a.tag, "model": a.model, "lora": a.lora, "data": a.data or "VerilogEval-v2 spec-to-rtl",
+               "problems": len(probs), "n": a.n,
                "temperature": a.temperature, "pass@1": round(p1, 4), f"pass@{a.n}": round(pk, 4),
                "status_counts": status_counts,
                "size_ratio_median": round(median(ratios), 3) if ratios else None,

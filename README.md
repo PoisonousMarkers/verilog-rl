@@ -101,8 +101,13 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `vrl/reward.py` | GRPO reward: 1.0 pass, 0.1 compiles but fails, 0 otherwise, plus an optional size bonus for passing designs |
 | `scripts/check_refs.py` | Runs every reference solution through the harness (should be ~100%) and records reference sizes |
 | `scripts/eval_model.py` | pass@1 / pass@5 and size-vs-reference for any model or LoRA checkpoint (vLLM) |
-| `scripts/grpo_train.py` | Unsloth GRPO trainer: 4-bit QLoRA, frequent checkpoints, clean pause, auto-resume |
-| `scripts/run_training.sh` | Starts or resumes the job in `train.env`, at lowest CPU priority, never twice |
+| `scripts/sft_train.py` | SFT warm-up (Unsloth 4-bit QLoRA, TRL SFTTrainer), same pause/resume design; merges to 16-bit at the end |
+| `scripts/grpo_train.py` | Unsloth GRPO trainer: 4-bit QLoRA, frequent checkpoints, clean pause, auto-resume, `--stop-every` for periodic evals |
+| `scripts/check_data.py` | Training-data gate: drops rows that overlap VerilogEval and rows whose code/reference fails its testbench |
+| `scripts/run_training.sh` | Runs the job queue in `train.env` (`jobs/*.env`), at lowest CPU priority, never twice |
+| `scripts/promote_best.py` | Picks the GRPO checkpoint with the best *validation* pass@1 and merges it for the next stage |
+| `scripts/collect_results.py` | All eval summaries into `results/all_results.csv` and `results/pass_vs_luts.csv` |
+| `jobs/*.env` | One file per training stage: SFT, GRPO (correctness), GRPO (area) |
 | `setup/*.sh` | WSL setup, baseline runner with VRAM logging, training smoke-test watcher and status probe |
 | `tests/` | CPU tests for the reward pipeline (run in CI on every push) |
 | `windows/*.ps1` | Auto-resume at login, pause, resume, status |
@@ -150,15 +155,35 @@ powershell -File windows\resume_training.ps1                            # start 
 powershell -File windows\status.ps1                                     # steps/hour, peak VRAM, last log lines
 ```
 
-`train.env` is set to a 30-step smoke test. It measures real VRAM use and steps per hour on the 4060
+The smoke test (`jobs/smoke.env`, 30 GRPO steps) measures real VRAM use and steps per hour on the 4060
 while you use the PC. **The smoke-test adapter is throwaway: it trains on benchmark problems.**
+
+### 5. Training queue
+
+`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area"`); each is a file in `jobs/`.
+Check the data first, then let the queue run:
+
+```bash
+python -m scripts.check_data data/train_sft.jsonl --kind sft --clean data/train_sft.clean.jsonl
+python -m scripts.check_data data/train_rl.jsonl  --kind rl  --clean data/train_rl.clean.jsonl
+python -m scripts.check_data data/val_rl.jsonl    --kind rl  --clean data/val_rl.clean.jsonl
+```
+
+| Stage | Starts from | Data | After it |
+|---|---|---|---|
+| `sft` | Qwen2.5-Coder-1.5B-Instruct | `train_sft.clean.jsonl` | VerilogEval eval (`sft-1.5b`), merged model in `runs/sft/merged` |
+| `grpo` | `runs/sft/merged` | `train_rl.clean.jsonl`, area weight 0 | evals every 100 steps (`rl-<step>`, `rl-<step>-val`); best by validation merged to `runs/grpo/merged-best` |
+| `grpo-area` | `runs/grpo/merged-best` | `train_rl.clean.jsonl`, area weight 0.3 | evals every 100 steps (`area-<step>`), then `results/pass_vs_luts.csv` |
+
+A stage whose data file is missing waits quietly; the next login tries again.
 
 ### Living with it
 
-- Training starts by itself 3 minutes after each login and picks up from the last checkpoint.
+- Training starts by itself 3 minutes after each login and picks up from the last checkpoint
+  (or the evaluation that was due).
 - Checkpoints every 5 steps, so switching the PC off loses at most a few minutes of training.
-- Before gaming or other GPU-heavy work: `windows\pause_training.ps1`. It resumes at the next login or
-  with `windows\resume_training.ps1`.
+- Before gaming or other GPU-heavy work: `windows\pause_training.ps1`. It stops training and any running
+  evaluation, and nothing restarts until the next login or `windows\resume_training.ps1`.
 - If apps stutter, lower `GPU_MEM` in `train.env` (default 0.5 of 8 GB) and fewer `REWARD_WORKERS`.
 - Remove autostart with `windows\uninstall_autostart.ps1`.
 - If you edit files with a Windows editor, keep Unix line endings (LF); shell scripts break with CRLF.

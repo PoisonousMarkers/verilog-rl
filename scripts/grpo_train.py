@@ -46,8 +46,8 @@ def _request_stop(signum, frame):
 class PauseAndStats(TrainerCallback):
     """Stops at a wall-clock deadline or on SIGTERM (saving first) and records VRAM / speed."""
 
-    def __init__(self, deadline: dt.datetime | None, stats_path: Path):
-        self.deadline, self.stats_path = deadline, stats_path
+    def __init__(self, deadline: dt.datetime | None, stats_path: Path, stop_every: int | None = None):
+        self.deadline, self.stats_path, self.stop_every = deadline, stats_path, stop_every
         self.t0, self.steps0 = None, None
 
     def on_train_begin(self, args, state, control, **kw):
@@ -57,6 +57,13 @@ class PauseAndStats(TrainerCallback):
         if _STOP_REQUESTED or (self.deadline and dt.datetime.now() >= self.deadline):
             control.should_save = True
             control.should_training_stop = True
+        elif (self.stop_every and state.global_step % self.stop_every == 0
+              and state.global_step != self.steps0 and state.global_step < state.max_steps):
+            # Periodic eval stop: save, exit, and leave a marker so scripts/run_training.sh evaluates
+            # checkpoint-<step> on the GPU before resuming.
+            control.should_save = True
+            control.should_training_stop = True
+            (self.stats_path.parent / "EVAL_DUE").write_text(str(state.global_step))
         self._write(state)
 
     def on_train_end(self, args, state, control, **kw):
@@ -120,6 +127,8 @@ def main():
     ap.add_argument("--save-steps", type=int, default=5,
                     help="checkpoint often: the PC may be switched off at any time")
     ap.add_argument("--stop-at", help="local time HH:MM to save and exit, e.g. 07:30")
+    ap.add_argument("--stop-every", type=int, default=None,
+                    help="save and exit every N steps, writing EVAL_DUE, so the runner can evaluate the checkpoint")
     ap.add_argument("--num-generations", type=int, default=4)
     ap.add_argument("--max-prompt-length", type=int, default=768)
     ap.add_argument("--max-completion-length", type=int, default=1024)
@@ -163,7 +172,7 @@ def main():
     trainer = GRPOTrainer(
         model=model, processing_class=tok, args=cfg, train_dataset=ds,
         reward_funcs=[make_reward_fn(a.area_weight, a.reward_workers)],
-        callbacks=[PauseAndStats(parse_deadline(a.stop_at), out / "session_stats.json")],
+        callbacks=[PauseAndStats(parse_deadline(a.stop_at), out / "session_stats.json", a.stop_every)],
     )
     ck = latest_checkpoint(out)
     print(f"resuming from {ck}" if ck else "starting fresh", flush=True)
