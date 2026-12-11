@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Called by scripts/run_training.sh before the queue: pull new data from GitHub (fast-forward only, best effort),
+# then run the data gate on any raw file whose checked copy is missing or older:
+#   data/train_sft.jsonl -> data/train_sft.clean.jsonl (sft)
+#   data/train_rl.jsonl  -> data/train_rl.clean.jsonl  (rl)
+#   data/val_rl.jsonl    -> data/val_rl.clean.jsonl    (rl)
+# Reports land in results/data_check_<name>.json.
+cd "$(dirname "$0")/.."
+if [ -d .git ]; then
+  timeout 60 git pull --ff-only -q 2>&1 | head -3 || true
+fi
+source .venv/bin/activate
+for spec in "train_sft:sft" "train_rl:rl" "val_rl:rl"; do
+  name=${spec%%:*}; kind=${spec##*:}
+  raw="data/$name.jsonl"; clean="data/$name.clean.jsonl"
+  [ -f "$raw" ] || continue
+  if [ ! -f "$clean" ] || [ "$raw" -nt "$clean" ]; then
+    echo "[data] checking $raw"
+    if nice -n 19 python -m scripts.check_data "$raw" --kind "$kind" --clean "$clean.tmp" >"logs/data_check_$name.log" 2>&1; then
+      mv "$clean.tmp" "$clean"
+      python3 -c "import json;d=json.load(open('results/data_check_$name.json'));print(f\"[data] $name: kept {d['kept']}/{d['rows']}, dropped {d['drop_reasons']}\")"
+    else
+      rm -f "$clean.tmp"; echo "[data] check of $raw failed, see logs/data_check_$name.log"
+    fi
+  fi
+done

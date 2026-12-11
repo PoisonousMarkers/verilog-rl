@@ -18,6 +18,7 @@ if ! flock -n 9; then echo "training already running"; exit 0; fi
 # windows/pause_training.ps1 leaves runs/PAUSED; the login task and resume_training.ps1 pass "resume" to clear it.
 if [ "${1:-}" = "resume" ]; then rm -f runs/PAUSED; fi
 if [ -f runs/PAUSED ]; then echo "paused (runs/PAUSED); run windows/resume_training.ps1 to continue"; exit 0; fi
+bash scripts/prepare_data.sh   # pull new data and gate it (VerilogEval overlap, testbench pass)
 source .venv/bin/activate
 
 run_eval_due() {  # evaluate the checkpoint named in EVAL_DUE (also after an eval that was interrupted)
