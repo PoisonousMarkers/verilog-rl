@@ -1,0 +1,6 @@
+# Demo app. Icarus Verilog and Yosys come from the system (apt install iverilog yosys).
+gradio==6.33.0
+transformers>=4.51
+peft>=0.15
+accelerate>=1.0
+# torch is installed separately (CPU or CUDA build): see README.md and Dockerfile.

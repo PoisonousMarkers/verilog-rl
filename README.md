@@ -89,7 +89,7 @@ Windows desktop). Generating all 760 samples took 115 s.
 - [ ] **RL run 2:** correctness + area reward (area vs reference: TBD)
 - [ ] Ablations: group size, compile-reward value, area weight
 - [ ] Release LoRA adapters on the Hugging Face Hub
-- [ ] Web demo: base vs trained model side by side, with simulation and synthesis results
+- [x] Web demo: base vs trained model side by side, with simulation, waveform and synthesis results ([`demo/`](demo/))
 - [ ] Write-up: what RL changed (error types, design size, failure cases)
 
 ## Repository layout
@@ -104,6 +104,7 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/grpo_train.py` | Unsloth GRPO trainer: 4-bit QLoRA, frequent checkpoints, clean pause, auto-resume |
 | `scripts/run_training.sh` | Starts or resumes the job in `train.env`, at lowest CPU priority, never twice |
 | `setup/*.sh` | WSL setup, baseline runner with VRAM logging, training smoke-test watcher and status probe |
+| `demo/` | Live web demo: RL-tuned vs base model side by side, each answer simulated, drawn as a waveform and synthesized ([README](demo/README.md)) |
 | `tests/` | CPU tests for the reward pipeline (run in CI on every push) |
 | `windows/*.ps1` | Auto-resume at login, pause, resume, status |
 

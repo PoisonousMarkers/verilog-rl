@@ -40,3 +40,6 @@ verilog-eval/
 unsloth_compiled_cache/
 vllm_gen_lora/
 setup.log
+
+# Demo Space bundle (demo/build_space.sh)
+dist/
