@@ -18,7 +18,10 @@ export PATH="$HOME/.local/bin:$PATH"
 uv venv --python 3.12 .venv
 source .venv/bin/activate
 # vLLM pins its own CUDA PyTorch build; installing both together lets the resolver pick compatible versions.
-uv pip install unsloth vllm
+# vLLM pinned to 0.34.0: 0.35 dropped its native Qwen2 model (vllm PR #66821) and serves Qwen2 through its
+# Transformers backend, which cannot trace Unsloth's patched attention ("Layer 0 (full_attention) does not
+# dispatch through the Transformers attention interface"). 0.34.0 keeps torch 2.14.0.
+uv pip install unsloth vllm==0.34.0
 uv pip install datasets
 
 echo "== VerilogEval v2 benchmark =="

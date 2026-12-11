@@ -35,3 +35,8 @@ verilog-eval/
 # Local secrets
 .env
 *.token
+
+# Unsloth/vLLM build and generation caches
+unsloth_compiled_cache/
+vllm_gen_lora/
+setup.log
