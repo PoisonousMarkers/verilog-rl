@@ -1,3 +1,4 @@
 tag,step,pass@1,pass@5,size_ratio_median,size_ratio_mean
 base-0.5b,-1,0.0158,0.0526,1.0,1.0
 base-1.5b,-1,0.1026,0.2303,1.0,0.994
+sft-1.5b,-1,0.2013,0.375,1.0,1.066

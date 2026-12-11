@@ -1,0 +1,21 @@
+{
+  "tag": "sft-1.5b",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "lora": "runs/sft/final_adapter",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2013,
+  "pass@5": 0.375,
+  "status_counts": {
+    "pass": 153,
+    "fail": 445,
+    "compile_error": 146,
+    "no_code": 15,
+    "timeout": 1
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.066,
+  "generation_seconds": 303.8
+}
