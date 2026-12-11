@@ -1,0 +1,21 @@
+{
+  "tag": "sft-varea-n20",
+  "model": "runs/sft/merged",
+  "lora": null,
+  "data": "data/val_area.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.291,
+  "pass@20": 0.535,
+  "status_counts": {
+    "fail": 1788,
+    "pass": 1164,
+    "compile_error": 964,
+    "no_code": 77,
+    "timeout": 7
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.07,
+  "generation_seconds": 486.3
+}

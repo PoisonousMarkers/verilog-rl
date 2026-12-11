@@ -1,0 +1,21 @@
+{
+  "tag": "area-final-varea-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area/final_adapter",
+  "data": "data/val_area.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.327,
+  "pass@20": 0.56,
+  "status_counts": {
+    "fail": 2093,
+    "pass": 1308,
+    "compile_error": 547,
+    "no_code": 44,
+    "timeout": 8
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.026,
+  "generation_seconds": 417.2
+}
