@@ -1,0 +1,20 @@
+{
+  "tag": "area-final",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area/final_adapter",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2355,
+  "pass@5": 0.3684,
+  "status_counts": {
+    "pass": 179,
+    "fail": 448,
+    "compile_error": 115,
+    "no_code": 18
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.013,
+  "generation_seconds": 92.8
+}

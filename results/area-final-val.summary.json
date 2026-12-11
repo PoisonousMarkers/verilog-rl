@@ -1,0 +1,20 @@
+{
+  "tag": "area-final-val",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/grpo-area/final_adapter",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.6351,
+  "pass@5": 0.7526,
+  "status_counts": {
+    "pass": 308,
+    "fail": 139,
+    "compile_error": 36,
+    "no_code": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.063,
+  "generation_seconds": 55.7
+}
