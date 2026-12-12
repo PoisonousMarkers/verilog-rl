@@ -10,7 +10,7 @@ Problems overlapping VerilogEval or RTLLM were removed (see Decontamination).
 | File | Rows | Use |
 |---|---|---|
 | `train_rl.jsonl` | 8,157 | `scripts/grpo_train.py --data data/train_rl.jsonl` |
-| `val_rl.jsonl` | 97 | held-out problems from the same pool, for watching reward during training |
+| `val_rl.jsonl` | 97 | held-out problems from the same pool (100 drawn, 3 removed by the training gate), for checkpoint selection. 33 of them have a functional twin in the training files: see Known limits |
 | `train_sft.jsonl` | 8,157 | optional SFT warm-up: `{"spec", "code"}`, code is the verified reference as `TopModule` |
 | `dataset_stats.json` | | counts by source, difficulty and every drop reason |
 
@@ -21,7 +21,7 @@ RL rows: `spec`, `test`, `ref`, `ref_size` (Yosys `synth_xilinx` 7-series LUTs +
 
 ## Contents
 
-8,254 problems: 6,504 from VeriThoughts and 1,750 from CodeV-R1;
+8,254 problems in all (8,157 training + 97 validation): 6,504 from VeriThoughts and 1,750 from CodeV-R1;
 5,268 combinational and 2,986 sequential; heuristic difficulty
 5,080 easy / 2,431 medium / 743 hard.
 Median reference is 5 LUT+FF and ~360 characters; 179 references have `ref_size` 0
@@ -70,13 +70,28 @@ was never checked against the original, so a wrong reference would teach wrong b
      training), and constant-0 and constant-1 stubs must fail (drops designs whose outputs never move);
    * Yosys `synth_xilinx` gives `ref_size`; references above 3,000 LUT+FF are dropped.
 5. **Near-duplicates** (code 6-gram Jaccard >= 0.8) removed, then a fixed shuffle (seed 3407) and the
-   first 100 rows become `val_rl.jsonl`.
+   first 100 rows become `val_rl.jsonl` (97 after step 6).
 6. **Training gate**: rows that `scripts/check_data.py` would drop are removed (done by hand for this
    release; rerun it on a rebuild).
 
 Difficulty is a heuristic from reference size, lines of code and sequential vs combinational; it has not
 been calibrated against the model. Before a long run it is worth sampling the base 1.5B model 4 times per
 problem and dropping problems it never solves *and* problems it always solves: GRPO gets no signal from either.
+
+## Known limits
+
+* **Functional twins across the split.** Deduplication is on code text (exact after normalisation, then token
+  6-gram Jaccard >= 0.8). The sources contain the same circuit several times with different wording and slightly
+  different code, for example a standard cell with and without supply nets. `scripts/val_twins.py` finds these
+  with the equivalence checker: 33 of the 97 validation problems have a training problem with the same ports and
+  an equivalent reference (`results/val_twins.json`). Validation scores are therefore optimistic in absolute
+  terms. Use `python -m scripts.bootstrap_ci ... --subset val_rl` for the 64 twin-free problems; a rebuild should
+  deduplicate by function before drawing the validation rows.
+* **Behavioural decontamination needs matching ports.** A candidate is run against a VerilogEval testbench only
+  when its port names, directions and widths equal that problem's. The same circuit with renamed ports is caught
+  only by the text and code checks.
+* **Generated testbenches are random, not exhaustive, for sequential designs** (1,000 cycles). Across the size
+  evals, 1 to 4 of every ~85 passing samples that were smaller than the reference failed the equivalence check.
 
 ## Rebuilding
 

@@ -8,8 +8,10 @@ simulates each generated design against a testbench, and Yosys synthesizes passi
 7-series FPGA to count LUTs and flip-flops. The whole loop runs on a single 8 GB RTX 4060
 under WSL2, while the PC stays usable as a desktop.
 
-> **Status:** baselines measured, GRPO training pipeline in its smoke test. RL results are coming; the placeholders
-> below (`TBD`) are filled in as runs finish.
+> **Status:** SFT warm-up and correctness GRPO are done and evaluated. The size ("area") track is ongoing:
+> four training attempts gave no size gain, inference-time search does, and best-of-n distillation is in progress.
+> Every number below comes from a file in [`results/`](results/); what each one does and does not show is spelled
+> out in [What these numbers do and do not show](#what-these-numbers-do-and-do-not-show).
 
 ## Why this is interesting
 
@@ -19,7 +21,8 @@ under WSL2, while the PC stays usable as a desktop.
   cannot trade function for size.
 - **Small model, small GPU.** 4-bit QLoRA, vLLM generation and checkpoint-every-5-steps training that pauses and
   resumes around normal desktop use. No cloud GPUs.
-- **Clean evaluation.** VerilogEval v2 is held out: it is used for evaluation only, never for RL training.
+- **Clean evaluation.** VerilogEval v2 is held out: it is used for evaluation only, never for training, and the
+  training data is decontaminated against it. Checkpoints are picked on a separate validation set.
 
 ## Method
 
@@ -51,30 +54,86 @@ excluded from evaluation) and 148/156 synthesize (`data/ref_stats.jsonl`).
 
 ## Results
 
-VerilogEval v2, spec-to-RTL, 152 problems, n = 5 samples per problem, temperature 0.8, top-p 0.95.
-pass@k uses the unbiased estimator of Chen et al. (2021).
+### Correctness
 
-| Model | Training | pass@1 | pass@5 | Compile errors | Median size vs reference |
-|---|---|---:|---:|---:|---:|
-| Qwen2.5-Coder-0.5B-Instruct | none (baseline) | 1.6% | 5.3% | 77% | 1.00× |
-| Qwen2.5-Coder-1.5B-Instruct | none (baseline) | **10.3%** | **23.0%** | 50% | 1.00× |
-| Qwen2.5-Coder-1.5B-Instruct | GRPO, correctness reward | TBD | TBD | TBD | TBD |
-| Qwen2.5-Coder-1.5B-Instruct | GRPO, correctness + area reward | TBD | TBD | TBD | TBD |
+VerilogEval v2, spec-to-RTL, 152 of the 156 problems (the four whose own reference fails on Icarus 12 are left
+out, so these are not directly comparable to numbers published on all 156), n = 5 samples per problem,
+temperature 0.8, top-p 0.95, one training run per row. pass@k uses the unbiased estimator of Chen et al. (2021).
 
-Size is LUTs + FFs after Yosys `synth_xilinx` for 7-series, on passing designs only; lower is better.
-Raw summaries are in [`results/`](results/).
+| Model | Training | pass@1 | pass@5 | Compile errors |
+|---|---|---:|---:|---:|
+| Qwen2.5-Coder-0.5B-Instruct | none | 1.6% | 5.3% | 77% |
+| Qwen2.5-Coder-1.5B-Instruct | none | 10.3% | 23.0% | 50% |
+| Qwen2.5-Coder-1.5B-Instruct | SFT warm-up (3,985 easy problems, 2 epochs) | 20.1% | 37.5% | 19% |
+| Qwen2.5-Coder-1.5B-Instruct | SFT, then GRPO correctness reward (step 500 of 600) | **24.7%** | 37.5% | 15% |
 
-**What the baseline shows.** Half of the 1.5B model's samples do not compile, and another 37% compile but fail
-the testbench. That is a lot of easy signal for RL: the 0.1 compile reward pushes toward valid
-SystemVerilog first, and the pass reward then pushes toward correct behaviour.
+The GRPO checkpoint was chosen on the validation set, not on VerilogEval. On VerilogEval the six evaluated
+checkpoints (steps 100, 200, 300, 400, 500, final) scored 21.5%, 23.6%, 22.9%, 24.1%, 24.7% and 24.5% pass@1, so
+the chosen one also happens to be the best of them; "about 24 to 25%" is the fair reading.
+
+Validation (`data/val_rl.jsonl`, 97 problems from the same pool as the training data, n = 20):
+
+| Model | pass@1 | pass@20 |
+|---|---:|---:|
+| SFT | 56.2% | 78.4% |
+| SFT + GRPO (step 500) | 62.1% | 77.3% |
+
+**What RL changed.** GRPO raised pass@1 (the chance that one sample is right) and cut compile errors, but pass@5
+on VerilogEval did not move and pass@20 on validation did not either. The model did not learn to solve problems
+it could not solve before; it became more reliable on the ones it could. The GRPO run was small: 500 steps of
+2 prompts x 4 samples at learning rate 5e-6, about 1,000 of the 4,172 RL problems, each seen once.
+
+### Size (LUTs + flip-flops)
+
+Size is LUTs + FFs after Yosys `synth_xilinx` for 7-series, on passing designs only; lower is better. Measured on
+`val_area`: 200 problems with a reference of at least 16 LUTs+FFs. Full write-up:
+[`results/area_findings.md`](results/area_findings.md).
+
+- **Training for size did not work (four attempts).** Adding an area term to the reward (two variants), an
+  "optimize this design" task, and a bloated-input variant left size unchanged: the median size ratio to the
+  reference is 1.00 for every model. The reason is measurable: 84% of passing samples synthesize to exactly the
+  reference size, because Yosys/ABC maps different but equivalent RTL to the same netlist.
+- **Searching at inference time does.** Sampling n designs and keeping the smallest one that passes the testbench
+  and the equivalence check beats the reference on 1.5% of `val_area` problems at n = 1, 4.0% at n = 5 and 8.5%
+  (17 of 200) at n = 20. This is an oracle search: the pick uses the testbench and the reference design.
+- **Distillation round 1** (train on the model's own smallest verified samples) kept correctness (validation
+  pass@1 63.0% vs 62.1%, within noise) and has not yet reduced size (mean size ratio on `val_area` 1.089 vs 1.009).
+
+### What these numbers do and do not show
+
+- **No error bars yet.** One training run per stage, and n = 5 on 152 problems. The raw samples are not in git;
+  `scripts/bootstrap_ci.py` computes intervals and paired differences by resampling problems, and new evals
+  write the per-problem counts it needs (`results/<tag>.counts.json`). A rough estimate puts the SFT-to-GRPO
+  gain on VerilogEval at about two standard errors.
+- **The validation set overlaps the training pool in function.** The build removes exact and near-duplicate code,
+  but 33 of the 97 validation problems still have a functional twin in training (same ports, equivalent
+  reference, different wording), 28 of them with the twin's solution in the SFT data
+  (`scripts/val_twins.py`, [`results/val_twins.json`](results/val_twins.json)). The absolute validation numbers
+  are therefore optimistic; the SFT-to-GRPO comparison is fairer because both models had the same exposure.
+  `bootstrap_ci --subset val_rl` scores the 64 twin-free problems.
+- **`val_area` was not held out from the correctness model.** Its 200 problems were taken from the RL training
+  split after the correctness stage, so that GRPO run could sample them (rewards only, never the reference
+  solution). Only the area stages from v2 on and distillation never trained on them. 13 of them also have a twin
+  in the RL training problems.
+- **"Equivalent" is a proof only for combinational designs** and for sequential designs where induction closes.
+  Otherwise the check is bounded: no difference in the first 20 clock cycles from the all-zero register state. All size results
+  above were produced when both cases were reported as "proven"; 96 of the 200 `val_area` problems are
+  sequential. `vrl/equiv.py` now reports the two separately (`proven` and `bounded`).
+- **VerilogEval decontamination** is by text, code, interface and behaviour (a candidate with a VerilogEval
+  problem's ports that passes its testbench is dropped; see [`dataset/README.md`](dataset/README.md)). A reworded
+  benchmark problem with renamed ports would get through the behaviour check.
+- The SFT row on VerilogEval was measured with the adapter on the base model; the GRPO rows with the adapter on
+  the merged SFT model. On validation both use the merged model.
 
 <details>
-<summary>Baseline outcome breakdown (760 samples per model)</summary>
+<summary>Outcome breakdown on VerilogEval (760 samples per model)</summary>
 
-| Model | pass | fail | compile error | no code |
-|---|---:|---:|---:|---:|
-| 0.5B | 12 | 116 | 587 | 45 |
-| 1.5B | 78 | 283 | 380 | 19 |
+| Model | pass | fail | compile error | no code | timeout |
+|---|---:|---:|---:|---:|---:|
+| 0.5B base | 12 | 116 | 587 | 45 | 0 |
+| 1.5B base | 78 | 283 | 380 | 19 | 0 |
+| 1.5B SFT | 153 | 445 | 146 | 15 | 1 |
+| 1.5B SFT + GRPO (step 500) | 188 | 442 | 112 | 18 | 0 |
 
 Peak whole-card VRAM during 1.5B evaluation with vLLM: about 6.4 GB (including about 1.4 GB used by the
 Windows desktop). Generating all 760 samples took 115 s.
@@ -84,13 +143,15 @@ Windows desktop). Generating all 760 samples took 115 s.
 
 - [x] **Week 0:** WSL2 + Unsloth + vLLM setup, simulation and synthesis harness, reference validation, baselines
 - [x] GRPO training loop with pause/resume, auto-start at login, checkpoint every 5 steps
-- [ ] **Training data:** open Verilog problems with testbenches beyond VerilogEval, decontaminated against it
-- [ ] **RL run 1:** correctness-only reward (pass@1 / pass@5 vs baseline: TBD)
-- [ ] **RL run 2:** correctness + area reward (area vs reference: TBD)
+- [x] **Training data:** 8,157 open Verilog problems with generated testbenches, decontaminated against VerilogEval and RTLLM
+- [x] **SFT warm-up and RL run 1:** correctness-only reward (VerilogEval pass@1 10.3% -> 20.1% -> 24.7%)
+- [x] **RL run 2:** correctness + area reward (no size gain; see `results/area_findings.md`)
+- [ ] Best-of-n distillation for size (round 1 done, round 2 running)
+- [ ] Error bars for every headline number; validation numbers on the twin-free subset; more than one seed
+- [ ] Deduplicate the validation set by function in the dataset build
 - [ ] Ablations: group size, compile-reward value, area weight
 - [ ] Release LoRA adapters on the Hugging Face Hub
 - [ ] Web demo: base vs trained model side by side, with simulation and synthesis results
-- [ ] Write-up: what RL changed (error types, design size, failure cases)
 
 ## Repository layout
 
@@ -108,6 +169,10 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/run_training.sh` | Runs the job queue in `train.env` (`jobs/*.env`), at lowest CPU priority, never twice |
 | `scripts/promote_best.py` | Picks a GRPO checkpoint on *validation* only (near-ties re-scored at n=20; area stages: smallest designs that keep pass@1) and merges it |
 | `scripts/collect_results.py` | All eval summaries into `results/all_results.csv` and `results/pass_vs_luts.csv` |
+| `scripts/bootstrap_ci.py` | Error bars: pass@1 intervals and paired differences, resampling problems (`results/<tag>.counts.json`) |
+| `scripts/val_twins.py` | Finds held-out problems with a functional twin in the training pool (`results/val_twins.json`) |
+| `vrl/equiv.py` | Equivalence check against the reference with Yosys: full proof, or bounded (20 cycles) for sequential designs where induction does not close |
+| `scripts/best_of_n.py`, `scripts/verify_smaller.py` | Smallest verified sample out of n; share of "smaller" designs that pass the equivalence check |
 | `scripts/size_stats.py` | Size vs reference on problems whose reference has >= 16 LUTs+FFs (median, mean, % smaller) |
 | `scripts/make_area_data.py` | Area-stage data: RL problems with reference >= 16 LUTs+FFs, 200 held out as a size set (`data/val_area.jsonl`) |
 | `scripts/area_baselines.sh` | Size baselines on `val_area` (SFT, correctness model, area stage v1) |
@@ -165,7 +230,7 @@ while you use the PC. **The smoke-test adapter is throwaway: it trains on benchm
 
 ### 5. Training queue
 
-`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area grpo-area2 grpo-area3"`); each is a file in `jobs/`.
+`train.env` lists the stages to run in order (`JOBS="sft grpo grpo-area grpo-area2 ..."`); each is a file in `jobs/`.
 Check the data first, then let the queue run:
 
 ```bash
@@ -197,7 +262,7 @@ A stage whose data file is missing waits quietly; the next login tries again.
 
 ## Tests
 
-The reward pipeline (extraction, simulation, synthesis, reward shaping, pass@k) has CPU-only tests that run
+The reward pipeline (extraction, simulation, synthesis, equivalence check, reward shaping, pass@k, error bars) has CPU-only tests that run
 on GitHub Actions on every push, with the same Icarus and Yosys versions as the training machine:
 
 ```bash
