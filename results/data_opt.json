@@ -1,0 +1,17 @@
+{
+  "instruction": "Rewrite this module to use fewer LUTs and flip-flops on a Xilinx 7-series FPGA while keeping exactly the same behaviour.",
+  "max_prompt_tokens": 1536,
+  "max_ref_tokens": 1024,
+  "data/train_rl.opt.jsonl": {
+    "from": "data/train_rl.area.jsonl",
+    "rows": 1812,
+    "kept": 1781,
+    "too_long": 31
+  },
+  "data/val_area.opt.jsonl": {
+    "from": "data/val_area.jsonl",
+    "rows": 200,
+    "kept": 196,
+    "too_long": 4
+  }
+}
