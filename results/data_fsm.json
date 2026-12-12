@@ -1,0 +1,104 @@
+{
+ "drawn": 3600,
+ "kept": 2400,
+ "rejects": {
+  "machine already used max-per-machine times": 400,
+  "code shares a 20-token run with a VerilogEval reference": 79,
+  "unreachable state": 48,
+  "constant output bit": 19,
+  "same machine as VerilogEval Prob049_m2014_q4b": 14,
+  "same machine as VerilogEval Prob119_fsm3": 7,
+  "same machine as VerilogEval Prob129_ece241_2013_q8": 6,
+  "unused input": 6,
+  "same machine as VerilogEval Prob031_dff": 4,
+  "same machine as VerilogEval Prob098_circuit7": 2,
+  "same machine as VerilogEval Prob107_fsm1s": 1,
+  "spec shares a 12-word run with VerilogEval": 1,
+  "same-interface equivalence with VerilogEval": 0
+ },
+ "split": {
+  "val": 200,
+  "rl": 1000,
+  "sft": 1200
+ },
+ "machines": {
+  "val": 169,
+  "rl": 885,
+  "sft": 1055
+ },
+ "family": {
+  "val": {
+   "prose": 33,
+   "arrows": 35,
+   "table": 43,
+   "next_state": 29,
+   "timer": 13,
+   "behaviour": 16,
+   "detector": 31
+  },
+  "rl": {
+   "arrows": 197,
+   "timer": 76,
+   "table": 242,
+   "prose": 189,
+   "detector": 90,
+   "next_state": 146,
+   "behaviour": 60
+  },
+  "sft": {
+   "table": 294,
+   "arrows": 223,
+   "prose": 224,
+   "detector": 127,
+   "behaviour": 78,
+   "timer": 109,
+   "next_state": 145
+  }
+ },
+ "states": {
+  "val": {
+   "2": 17,
+   "3": 62,
+   "4": 35,
+   "5": 25,
+   "6": 35,
+   "7": 10,
+   "8": 16
+  },
+  "rl": {
+   "2": 73,
+   "3": 221,
+   "4": 310,
+   "5": 169,
+   "6": 121,
+   "7": 60,
+   "8": 46
+  },
+  "sft": {
+   "2": 97,
+   "3": 249,
+   "4": 318,
+   "5": 260,
+   "6": 141,
+   "7": 77,
+   "8": 58
+  }
+ },
+ "difficulty": {
+  "val": {
+   "easy": 79,
+   "medium": 60,
+   "hard": 61
+  },
+  "rl": {
+   "medium": 479,
+   "easy": 294,
+   "hard": 227
+  },
+  "sft": {
+   "medium": 578,
+   "hard": 276,
+   "easy": 346
+  }
+ }
+}

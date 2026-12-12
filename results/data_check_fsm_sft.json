@@ -1,0 +1,11 @@
+{
+  "file": "data/fsm_sft.jsonl",
+  "kind": "sft",
+  "rows": 1200,
+  "kept": 1200,
+  "dropped": 0,
+  "drop_reasons": {},
+  "simulated": 1200,
+  "sim_pass": 1200,
+  "examples": []
+}

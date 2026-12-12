@@ -1,0 +1,11 @@
+{
+  "file": "data/fsm_rl.jsonl",
+  "kind": "rl",
+  "rows": 1000,
+  "kept": 1000,
+  "dropped": 0,
+  "drop_reasons": {},
+  "simulated": 1000,
+  "sim_pass": 1000,
+  "examples": []
+}
