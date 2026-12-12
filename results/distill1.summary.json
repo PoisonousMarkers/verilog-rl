@@ -1,0 +1,20 @@
+{
+  "tag": "distill1",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/distill-r1/final_adapter",
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2355,
+  "pass@5": 0.3684,
+  "status_counts": {
+    "fail": 441,
+    "pass": 179,
+    "compile_error": 123,
+    "no_code": 17
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.028,
+  "generation_seconds": 85.3
+}

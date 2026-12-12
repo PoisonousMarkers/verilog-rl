@@ -1,0 +1,21 @@
+{
+  "tag": "distill-r1-rest",
+  "model": "runs/grpo/merged-best",
+  "lora": null,
+  "data": "data/distill_gen_r1.rest.jsonl",
+  "problems": 2191,
+  "n": 8,
+  "temperature": 0.8,
+  "pass@1": 0.4719,
+  "pass@8": 0.6709,
+  "status_counts": {
+    "pass": 8272,
+    "fail": 7186,
+    "compile_error": 1936,
+    "no_code": 91,
+    "timeout": 43
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 0.992,
+  "generation_seconds": 1313.9
+}

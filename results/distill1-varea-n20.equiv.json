@@ -1,0 +1,13 @@
+{
+  "tag": "distill1-varea-n20",
+  "passing": 1323,
+  "smaller_raw": 91,
+  "smaller_verified": 84,
+  "frac_smaller_raw": 0.0688,
+  "frac_smaller_verified": 0.0635,
+  "checks": {
+    "proven": 84,
+    "counterexample": 4,
+    "error": 3
+  }
+}

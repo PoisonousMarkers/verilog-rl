@@ -1,0 +1,21 @@
+{
+  "tag": "distill1-varea-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": "runs/distill-r1/final_adapter",
+  "data": "data/val_area.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.3317,
+  "pass@20": 0.545,
+  "status_counts": {
+    "fail": 2072,
+    "pass": 1327,
+    "compile_error": 558,
+    "no_code": 37,
+    "timeout": 6
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.089,
+  "generation_seconds": 403.7
+}
