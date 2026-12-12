@@ -58,3 +58,31 @@ Problems solved: n=20 54.0% / 53.5% / 53.0%.
   fully held out from RL training; it is held out from the distillation targets.
 - 33 of 97 val_rl problems have a functional twin in training; twin-free val_rl scores are to be added with
   scripts/val_twins.py and bootstrap intervals with scripts/bootstrap_ci.py once PR 1 is merged.
+
+## Error bars and the proof split (rerun after PR 1, 2026-12-12)
+
+Paired bootstrap over problems (scripts/bootstrap_ci.py; counts in results/*.counts.json, log of the run in
+logs/bootstrap_ci.log on the training PC):
+
+| comparison | diff (B - A) | 95% interval | p |
+|---|---:|---:|---:|
+| val_rl: distill r1 - rl-500 | +1.0 pt | -0.6 .. +2.7 | 0.24 |
+| val_rl: distill r2 - rl-500 | +0.1 pt | -2.1 .. +2.3 | 0.93 |
+| val_rl twin-free (64): distill r2 - rl-500 | -0.6 pt | -3.7 .. +2.6 | 0.71 |
+| val_area pass@1: distill r2 - rl-500 | +1.55 pt | +0.35 .. +2.8 | 0.012 |
+| VerilogEval: distill r2 - rl-500 | -1.3 pt | -3.8 .. +1.1 | 0.32 |
+| val_rl: rl-500 - SFT | +5.8 pt | +3.3 .. +8.5 | <0.001 |
+| val_rl twin-free (64): rl-500 - SFT | +5.5 pt | +2.2 .. +8.8 | 0.002 |
+| VerilogEval: rl-500 - SFT | +4.6 pt | +1.5 .. +7.6 | 0.008 |
+
+Distillation leaves correctness unchanged on val_rl and VerilogEval. The one significant change is a small gain in
+val_area pass@1 (+1.55 pt), which is correctness, not size. The correctness-RL gain over SFT holds on twin-free
+problems.
+
+Smaller-than-reference designs on val_area, split by check (full proof vs 20-cycle bounded only):
+
+| | smaller raw | checked equivalent | full proof | bounded only | best-of-20 beats ref (all / full proof) |
+|---|---:|---:|---:|---:|---:|
+| rl-500 | 82 | 79 | 68 | 11 | 8.5% / 6.5% |
+| distill r1 | 91 | 84 | 72 | 12 | 8.0% / 5.5% |
+| distill r2 | 94 | 88 | 74 | 14 | 8.0% / 5.5% |

@@ -3,12 +3,14 @@
   "problems": 200,
   "smaller_samples": 94,
   "smaller_proven": 88,
+  "smaller_full_proof": 74,
   "solved_at_every_n": 69,
   "n=1": {
     "pass": 0.345,
     "size_ratio_mean": 1.0058,
     "size_ratio_median": 1.0,
     "beats_ref": 0.03,
+    "beats_ref_full_proof": 0.025,
     "common_size_ratio_mean": 1.0058,
     "common_beats_ref": 0.087
   },
@@ -17,6 +19,7 @@
     "size_ratio_mean": 1.2659,
     "size_ratio_median": 1.0,
     "beats_ref": 0.055,
+    "beats_ref_full_proof": 0.045,
     "common_size_ratio_mean": 0.9812,
     "common_beats_ref": 0.1449
   },
@@ -25,6 +28,7 @@
     "size_ratio_mean": 1.1986,
     "size_ratio_median": 1.0,
     "beats_ref": 0.08,
+    "beats_ref_full_proof": 0.055,
     "common_size_ratio_mean": 0.9639,
     "common_beats_ref": 0.1594
   }

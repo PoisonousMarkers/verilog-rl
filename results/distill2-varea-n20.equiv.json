@@ -3,11 +3,14 @@
   "passing": 1352,
   "smaller_raw": 94,
   "smaller_verified": 88,
+  "smaller_full_proof": 74,
+  "smaller_bounded_only": 14,
   "frac_smaller_raw": 0.0695,
   "frac_smaller_verified": 0.0651,
   "checks": {
-    "proven": 88,
+    "proven": 74,
     "counterexample": 4,
-    "error": 2
+    "error": 2,
+    "bounded": 14
   }
 }
