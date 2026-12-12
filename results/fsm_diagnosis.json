@@ -1,0 +1,120 @@
+{
+ "counts": {
+  "sft_rows": 3985,
+  "sft_seq": 787,
+  "sft_fsm": 1,
+  "rl_rows": 4172,
+  "rl_seq": 2167,
+  "rl_fsm": 77,
+  "rl_fsm_by_difficulty": {
+   "medium": 67,
+   "hard": 9,
+   "easy": 1
+  },
+  "rl_fsm_spec_mentions_state_machine": 50,
+  "verilogeval_fsm_category": 36,
+  "verilogeval_fsm_category_ref_is_fsm": 28
+ },
+ "train_pass_rate": {
+  "rl-500-trainpool": {
+   "fsm": {
+    "problems": 76,
+    "samples": 608,
+    "pass@1": 0.125,
+    "problems_never_passed": 55,
+    "problems_always_passed": 2,
+    "compile_error": 0.1776,
+    "fail": 0.6859,
+    "timeout": 0.0033,
+    "no_code": 0.0082
+   },
+   "other_seq": {
+    "problems": 1996,
+    "samples": 15968,
+    "pass@1": 0.4011,
+    "problems_never_passed": 832,
+    "problems_always_passed": 451,
+    "compile_error": 0.1226,
+    "fail": 0.4708,
+    "timeout": 0.0011,
+    "no_code": 0.0044
+   },
+   "comb": {
+    "problems": 1901,
+    "samples": 15208,
+    "pass@1": 0.4023,
+    "problems_never_passed": 781,
+    "problems_always_passed": 421,
+    "compile_error": 0.1445,
+    "fail": 0.4363,
+    "timeout": 0.0041,
+    "no_code": 0.0128
+   }
+  },
+  "distill-r2-all": {
+   "fsm": {
+    "problems": 76,
+    "samples": 608,
+    "pass@1": 0.125,
+    "problems_never_passed": 53,
+    "problems_always_passed": 2,
+    "compile_error": 0.1546,
+    "fail": 0.7138,
+    "timeout": 0.0,
+    "no_code": 0.0066
+   },
+   "other_seq": {
+    "problems": 1996,
+    "samples": 15968,
+    "pass@1": 0.4118,
+    "problems_never_passed": 821,
+    "problems_always_passed": 464,
+    "compile_error": 0.1192,
+    "fail": 0.4641,
+    "timeout": 0.0009,
+    "no_code": 0.0041
+   },
+   "comb": {
+    "problems": 1901,
+    "samples": 15208,
+    "pass@1": 0.408,
+    "problems_never_passed": 786,
+    "problems_always_passed": 466,
+    "compile_error": 0.1393,
+    "fail": 0.4374,
+    "timeout": 0.002,
+    "no_code": 0.0133
+   }
+  }
+ },
+ "verilogeval_fsm_rl500": {
+  "problems": 36,
+  "samples": 170,
+  "status": {
+   "fail": 109,
+   "compile_error": 50,
+   "pass": 1,
+   "no_code": 10
+  },
+  "match_fraction_hist": {
+   "0-0.25": 20,
+   "0.25-0.5": 32,
+   "0.5-0.75": 38,
+   "0.75-0.9": 12,
+   "0.9-0.99": 7,
+   "0.99-1": 0
+  },
+  "match_fraction_median": 0.521,
+  "constant_output_baseline_median": 0.514,
+  "constant_output_baseline_hist": {
+   "0-0.25": 14,
+   "0.25-0.5": 3,
+   "0.5-0.75": 10,
+   "0.75-0.9": 9,
+   "0.9-0.99": 0,
+   "0.99-1": 0
+  },
+  "failing_samples_no_better_than_constant": 63,
+  "failing_samples_with_match_fraction": 109
+ }
+}
