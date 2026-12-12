@@ -54,6 +54,8 @@ excluded from evaluation) and 148/156 synthesize (`data/ref_stats.jsonl`).
 
 ## Results
 
+The full tables, figures and failure analysis are in [`results/final_results.md`](results/final_results.md).
+
 ### Correctness
 
 VerilogEval v2, spec-to-RTL, 152 of the 156 problems (the four whose own reference fails on Icarus 12 are left
@@ -79,6 +81,7 @@ Validation (`data/val_rl.jsonl`, 97 problems from the same pool as the training 
 
 | Model | pass@1, all 97 | pass@1, 64 twin-free problems | pass@20, all 97 |
 |---|---:|---:|---:|
+| Base | 20.7% (15.9 to 25.8) | 14.5% (9.5 to 20.1) | |
 | SFT | 56.2% (48.2 to 64.0) | 46.9% (37.0 to 56.9) | 78.4% |
 | SFT + GRPO (step 500) | 62.1% (53.5 to 70.4) | 52.3% (41.5 to 63.1) | 77.3% |
 | Paired gain | +5.8 (+3.3 to +8.5) | +5.5 (+2.2 to +8.8, p = 0.002) | |
@@ -132,7 +135,11 @@ Size is LUTs + FFs after Yosys `synth_xilinx` for 7-series, on passing designs o
   that pass the check on `val_area`, 68 are full proofs and 11 are bounded only.
 - **VerilogEval decontamination** is by text, code, interface and behaviour (a candidate with a VerilogEval
   problem's ports that passes its testbench is dropped; see [`dataset/README.md`](dataset/README.md)). A reworded
-  benchmark problem with renamed ports would get through the behaviour check.
+  benchmark problem with renamed ports would get through the behaviour check. A later check with the equivalence
+  checker (`scripts/verilogeval_twins.py`, `results/verilogeval_twins.json`) found one VerilogEval problem,
+  `Prob022_mux2to1`, with a functional twin in the SFT data, and none for the validation sets.
+- **Where it still fails.** State machines are essentially unsolved (34 VerilogEval problems, under 1% after RL);
+  see [`results/failure_analysis.md`](results/failure_analysis.md).
 - The SFT row on VerilogEval was measured with the adapter on the base model; the GRPO rows with the adapter on
   the merged SFT model. On validation both use the merged model.
 
