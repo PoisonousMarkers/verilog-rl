@@ -1,0 +1,139 @@
+{
+ "VerilogEval": {
+  "rule": "fixed: SFT pass rate <= 0.2 and RL >= 0.6; broken: the reverse",
+  "fixed": [
+   "Prob043_vector5",
+   "Prob050_kmap1",
+   "Prob049_m2014_q4b",
+   "Prob069_truthtable1",
+   "Prob056_ece241_2013_q7",
+   "Prob072_thermostat",
+   "Prob080_timer"
+  ],
+  "broken": [
+   "Prob002_m2014_q4i",
+   "Prob008_m2014_q4h",
+   "Prob001_zero"
+  ],
+  "fixed_examples": [
+   {
+    "problem": "Prob043_vector5",
+    "category": "combinational logic",
+    "spec": "Implement a module that given five 1-bit signals (a, b, c, d, and e), compute all 25 pairwise one-bit comparisons in the 25-bit output vector. The output should be 1 if the two bit",
+    "sft_pass": 0.2,
+    "rl_pass": 0.8,
+    "failure_statuses": {
+     "fail": 4,
+     "pass": 1
+    },
+    "what_went_wrong": "fail"
+   },
+   {
+    "problem": "Prob050_kmap1",
+    "category": "k-map / truth table",
+    "spec": "The module should implement the circuit described by the Karnaugh map below. a bc 0 1 00 | 0 | 1 | 01 | 1 | 1 | 11 | 1 | 1 | 10 | 1 | 1 |",
+    "sft_pass": 0.2,
+    "rl_pass": 0.8,
+    "failure_statuses": {
+     "fail": 4,
+     "pass": 1
+    },
+    "what_went_wrong": "fail"
+   },
+   {
+    "problem": "Prob049_m2014_q4b",
+    "category": "memory / other sequential",
+    "spec": "The module should implement a D flip flop, positive edge triggered, with an asynchronous reset \"ar\".",
+    "sft_pass": 0.0,
+    "rl_pass": 0.6,
+    "failure_statuses": {
+     "fail": 4,
+     "compile_error": 1
+    },
+    "what_went_wrong": "fail"
+   }
+  ],
+  "broken_examples": [
+   {
+    "problem": "Prob002_m2014_q4i",
+    "category": "combinational logic",
+    "spec": "The module should always drive 0 (or logic low).",
+    "sft_pass": 1.0,
+    "rl_pass": 0.0,
+    "failure_statuses": {
+     "fail": 5
+    },
+    "what_went_wrong": "fail"
+   },
+   {
+    "problem": "Prob008_m2014_q4h",
+    "category": "combinational logic",
+    "spec": "The module should assign the output port to the same value as the input port combinationally.",
+    "sft_pass": 0.8,
+    "rl_pass": 0.2,
+    "failure_statuses": {
+     "fail": 4,
+     "pass": 1
+    },
+    "what_went_wrong": "fail"
+   },
+   {
+    "problem": "Prob001_zero",
+    "category": "combinational logic",
+    "spec": "The module should always outputs a LOW.",
+    "sft_pass": 0.6,
+    "rl_pass": 0.2,
+    "failure_statuses": {
+     "pass": 1,
+     "fail": 4
+    },
+    "what_went_wrong": "fail"
+   }
+  ],
+  "category_of_fixed": {
+   "combinational logic": 2,
+   "k-map / truth table": 2,
+   "memory / other sequential": 2,
+   "counter / shift register": 1
+  },
+  "category_of_broken": {
+   "combinational logic": 3
+  },
+  "ve_categories": {
+   "combinational logic": 60,
+   "counter / shift register": 21,
+   "arithmetic": 6,
+   "memory / other sequential": 25,
+   "k-map / truth table": 8,
+   "FSM": 36
+  }
+ },
+ "val_rl": {
+  "rule": "fixed: SFT pass rate <= 0.2 and RL >= 0.6; broken: the reverse",
+  "fixed": [
+   "row21"
+  ],
+  "broken": [],
+  "fixed_examples": [
+   {
+    "problem": "row21",
+    "category": "comb / medium",
+    "spec": "",
+    "sft_pass": 0.2,
+    "rl_pass": 0.65,
+    "failure_statuses": {
+     "fail": 13,
+     "pass": 4,
+     "compile_error": 3
+    },
+    "what_went_wrong": "fail"
+   }
+  ],
+  "broken_examples": [],
+  "category_of_fixed": {
+   "comb / medium": 1
+  },
+  "category_of_broken": {},
+  "ve_categories": null
+ }
+}

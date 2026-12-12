@@ -1,0 +1,9 @@
+stage,steps,train_hours,eval_generation_hours,peak_vram_trainer_gb
+SFT,434,0.39,0.28,4.84
+GRPO (correctness),600,1.33,0.68,4.58
+area v1,300,0.79,0.24,4.52
+area v2,300,0.89,0.68,4.44
+area v3 (stopped),104,0.59,0.2,4.41
+distillation r1,135,0.11,1.01,4.37
+distillation r2,144,0.14,1.03,4.38
+total,,4.24,4.12,4.84
