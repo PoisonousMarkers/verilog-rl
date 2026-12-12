@@ -1,0 +1,21 @@
+{
+  "tag": "fsm-sft-vfsm-n20",
+  "model": "runs/fsm-sft/merged",
+  "lora": null,
+  "data": "data/val_fsm.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.0752,
+  "pass@20": 0.285,
+  "status_counts": {
+    "fail": 3249,
+    "compile_error": 423,
+    "timeout": 13,
+    "pass": 301,
+    "no_code": 14
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.016,
+  "generation_seconds": 418.2
+}

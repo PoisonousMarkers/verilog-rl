@@ -1,0 +1,44 @@
+{
+  "chosen": {
+    "step": "300",
+    "adapter": "runs/fsm-grpo/evaluated/step-300",
+    "val_fsm": 0.1168,
+    "val_rl": 0.5737
+  },
+  "reason": "nothing kept val_rl within the margin; highest val_rl",
+  "rl-500 val_rl pass@1 n=20": 0.6206,
+  "margin": 1.5,
+  "candidates": [
+    {
+      "step": "0",
+      "adapter": null,
+      "val_fsm": 0.0752,
+      "val_rl": 0.5588
+    },
+    {
+      "step": "100",
+      "adapter": "runs/fsm-grpo/evaluated/step-100",
+      "val_fsm": 0.0917,
+      "val_rl": 0.5629
+    },
+    {
+      "step": "200",
+      "adapter": "runs/fsm-grpo/evaluated/step-200",
+      "val_fsm": 0.1208,
+      "val_rl": 0.5665
+    },
+    {
+      "step": "300",
+      "adapter": "runs/fsm-grpo/evaluated/step-300",
+      "val_fsm": 0.1168,
+      "val_rl": 0.5737
+    },
+    {
+      "step": "final",
+      "adapter": "runs/fsm-grpo/final_adapter",
+      "val_fsm": 0.1188,
+      "val_rl": 0.5737
+    }
+  ],
+  "merged": "runs/fsm-grpo/merged-best"
+}

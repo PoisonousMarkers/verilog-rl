@@ -1,0 +1,21 @@
+{
+  "tag": "rl-500-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": null,
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.2437,
+  "pass@20": 0.4803,
+  "status_counts": {
+    "pass": 741,
+    "fail": 1752,
+    "compile_error": 464,
+    "timeout": 4,
+    "no_code": 79
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.014,
+  "generation_seconds": 312.3
+}

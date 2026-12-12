@@ -1,0 +1,21 @@
+{
+  "tag": "fsm-best-n20",
+  "model": "runs/fsm-grpo/merged-best",
+  "lora": null,
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.2197,
+  "pass@20": 0.5132,
+  "status_counts": {
+    "pass": 668,
+    "fail": 1869,
+    "compile_error": 436,
+    "no_code": 59,
+    "timeout": 8
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.03,
+  "generation_seconds": 287.9
+}

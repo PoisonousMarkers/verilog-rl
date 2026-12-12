@@ -1,0 +1,21 @@
+{
+  "tag": "fsm-300-vfsm-n20",
+  "model": "runs/fsm-sft/merged",
+  "lora": "runs/fsm-grpo/checkpoint-300",
+  "data": "data/val_fsm.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.1168,
+  "pass@20": 0.335,
+  "status_counts": {
+    "fail": 3247,
+    "compile_error": 261,
+    "pass": 467,
+    "no_code": 9,
+    "timeout": 16
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.005,
+  "generation_seconds": 435.8
+}

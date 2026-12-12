@@ -1,0 +1,21 @@
+{
+  "tag": "rl-500-vfsm-n20",
+  "model": "runs/grpo/merged-best",
+  "lora": null,
+  "data": "data/val_fsm.jsonl",
+  "problems": 200,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.006,
+  "pass@20": 0.065,
+  "status_counts": {
+    "fail": 2911,
+    "compile_error": 1012,
+    "pass": 24,
+    "no_code": 49,
+    "timeout": 4
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 20.551,
+  "generation_seconds": 525.6
+}
