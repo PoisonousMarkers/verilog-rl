@@ -1,0 +1,10 @@
+model,n,solved,beats_ref_all_checks,beats_ref_full_proof,pick_size_ratio_median
+rl-500,1,0.33,0.015,0.015,1.0
+rl-500,5,0.445,0.04,0.03,1.0
+rl-500,20,0.54,0.085,0.065,1.0
+distill r1,1,0.33,0.025,0.02,1.0
+distill r1,5,0.46,0.045,0.04,1.0
+distill r1,20,0.535,0.08,0.055,1.0
+distill r2,1,0.345,0.03,0.025,1.0
+distill r2,5,0.475,0.055,0.045,1.0
+distill r2,20,0.53,0.08,0.055,1.0

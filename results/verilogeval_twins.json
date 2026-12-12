@@ -1,0 +1,30 @@
+{
+ "note": "see scripts/verilogeval_twins.py",
+ "verilogeval_problems": 156,
+ "verilogeval_with_port_list": 153,
+ "val_rl": {
+  "problems": 97,
+  "with_twin": 0,
+  "twins": {}
+ },
+ "val_area": {
+  "problems": 200,
+  "with_twin": 0,
+  "twins": {}
+ },
+ "verilogeval_vs_train": {
+  "problems": 156,
+  "with_twin": 1,
+  "twin_in_sft": 1,
+  "twin_in_rl": 0,
+  "twins": {
+   "Prob022_mux2to1": [
+    [
+     "verithoughts_17212",
+     "sft",
+     "proven"
+    ]
+   ]
+  }
+ }
+}

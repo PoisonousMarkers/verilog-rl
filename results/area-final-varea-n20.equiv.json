@@ -2,12 +2,16 @@
   "tag": "area-final-varea-n20",
   "passing": 1304,
   "smaller_raw": 83,
-  "smaller_verified": 78,
+  "smaller_verified": 77,
+  "smaller_full_proof": 66,
+  "smaller_bounded_only": 11,
   "frac_smaller_raw": 0.0637,
-  "frac_smaller_verified": 0.0598,
+  "frac_smaller_verified": 0.059,
   "checks": {
-    "proven": 78,
+    "proven": 66,
     "counterexample": 2,
-    "error": 3
+    "error": 3,
+    "bounded": 11,
+    "timeout": 1
   }
 }

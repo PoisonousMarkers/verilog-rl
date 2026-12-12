@@ -1,0 +1,31 @@
+set,model,message,count,of_compile_errors
+VerilogEval,base-1.5b,syntax error,135,380
+VerilogEval,base-1.5b,error: Unable to <id> wire/reg/memory <id> in <id>,44,380
+VerilogEval,base-1.5b,error: q is not a valid l-value in <id>,31,380
+VerilogEval,base-1.5b,error: out is not a valid l-value in <id>,27,380
+VerilogEval,base-1.5b,error: <id> has already been declared in <id> scope.,16,380
+VerilogEval,sft-1.5b,syntax error,37,146
+VerilogEval,sft-1.5b,error: Unable to <id> wire/reg/memory <id> in <id>,33,146
+VerilogEval,sft-1.5b,error: <id> has already been declared in <id> scope.,24,146
+VerilogEval,sft-1.5b,error: part select in[<n>:<n>] is out of <id>,3,146
+VerilogEval,sft-1.5b,error: Concatenation operand <id> has indefinite width.,3,146
+VerilogEval,rl-500,error: Unable to <id> wire/reg/memory <id> in <id>,43,112
+VerilogEval,rl-500,syntax error,25,112
+VerilogEval,rl-500,error: can not select part of <id>: Q,5,112
+VerilogEval,rl-500,error: overflow is not a valid l-value in <id>,4,112
+VerilogEval,rl-500,error: out_assign Unable to <id> to <id> wires.,3,112
+val_rl,base-val-n20,syntax error,280,873
+val_rl,base-val-n20,error: Unable to <id> wire/reg/memory <id> in <id>,128,873
+val_rl,base-val-n20,error: out is not a valid l-value in <id>,44,873
+val_rl,base-val-n20,error: <id> has already been declared in <id> scope.,21,873
+val_rl,base-val-n20,error: dout is not a valid l-value in <id>,20,873
+val_rl,sft-val-n20,syntax error,50,247
+val_rl,sft-val-n20,error: <id> has already been declared in <id> scope.,38,247
+val_rl,sft-val-n20,error: JumpNoOverflow is not a valid l-value in <id>,11,247
+val_rl,sft-val-n20,error: carry is not a valid l-value in <id>,10,247
+val_rl,sft-val-n20,error: Unable to <id> wire/reg/memory <id> in <id>,9,247
+val_rl,rl-500-val-n20,syntax error,44,129
+val_rl,rl-500-val-n20,error: JumpNoOverflow is not a valid l-value in <id>,12,129
+val_rl,rl-500-val-n20,error: carry is not a valid l-value in <id>,10,129
+val_rl,rl-500-val-n20,(no message),9,129
+val_rl,rl-500-val-n20,error: q Unable to <id> to <id> wires.,8,129

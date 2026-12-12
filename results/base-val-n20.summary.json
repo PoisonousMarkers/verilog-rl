@@ -1,0 +1,21 @@
+{
+  "tag": "base-val-n20",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "lora": null,
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.2067,
+  "pass@20": 0.6392,
+  "status_counts": {
+    "fail": 656,
+    "compile_error": 873,
+    "pass": 401,
+    "timeout": 3,
+    "no_code": 7
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.038,
+  "generation_seconds": 154.7
+}

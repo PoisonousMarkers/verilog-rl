@@ -1,0 +1,8 @@
+model,tag,pass@1,passing_samples,size_ratio_mean,size_ratio_mean_le3x,size_ratio_median,outliers_gt3x,smaller_raw,smaller_checked,smaller_full_proof
+SFT,sft-varea-n20,0.291,1161,1.0699,1.0061,1.0,12,0.0655,0.0637,0.0551
+rl-500,rl-500-varea-n20,0.324,1294,1.0088,0.9951,1.0,6,0.0634,0.0611,0.0526
+area v1 final,area-final-varea-n20,0.327,1304,1.0255,0.9961,1.0,6,0.0637,0.059,0.0506
+area v2 step 100 (selected),area2-100-varea-n20,0.3257,1301,1.0243,0.9943,1.0,6,0.0653,0.0623,0.0523
+area v2 final,area2-final-varea-n20,0.328,1309,1.0451,0.9968,1.0,7,0.0634,0.0596,0.0519
+distill r1,distill1-varea-n20,0.3317,1323,1.0895,0.9974,1.0,6,0.0688,0.0635,0.0544
+distill r2,distill2-varea-n20,0.3395,1352,1.0977,1.0084,1.0,5,0.0695,0.0651,0.0547

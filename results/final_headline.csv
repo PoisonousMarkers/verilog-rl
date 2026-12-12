@@ -1,0 +1,5 @@
+model,ve_tag,ve_pass@1,ve_lo,ve_hi,ve_pass@5,val_tag,val_pass@1,val_lo,val_hi,val_pass@20,val_twinfree_pass@1,val_twinfree_lo,val_twinfree_hi,val_twinfree_problems
+Base Qwen2.5-Coder-1.5B-Instruct,base-1.5b,0.1026,0.0697,0.1395,0.2303,base-val-n20,0.2067,0.1588,0.2577,0.6392,0.1453,0.0945,0.2008,64
+SFT,sft-1.5b,0.2013,0.1513,0.2539,0.375,sft-val-n20,0.5624,0.482,0.6402,0.7835,0.4688,0.3703,0.5687,64
+SFT + GRPO (rl-500),rl-500,0.2474,0.1895,0.3066,0.375,rl-500-val-n20,0.6206,0.5351,0.7036,0.7732,0.5234,0.4148,0.6312,64
++ distillation round 2,distill2,0.2342,0.175,0.2947,0.3355,distill2-val-n20,0.6216,0.5371,0.7036,0.7938,0.5172,0.4109,0.6227,64
