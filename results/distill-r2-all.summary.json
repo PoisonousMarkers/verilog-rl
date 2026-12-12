@@ -1,0 +1,21 @@
+{
+  "tag": "distill-r2-all",
+  "model": "runs/distill-r1/merged",
+  "lora": null,
+  "data": "data/distill_gen_r2.all.jsonl",
+  "problems": 3972,
+  "n": 8,
+  "temperature": 0.8,
+  "pass@1": 0.4045,
+  "pass@8": 0.5821,
+  "status_counts": {
+    "pass": 12852,
+    "fail": 14495,
+    "no_code": 269,
+    "compile_error": 4115,
+    "timeout": 45
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.096,
+  "generation_seconds": 2999.9
+}

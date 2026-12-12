@@ -1,0 +1,21 @@
+{
+  "tag": "distill2-val-n20",
+  "model": "runs/distill-r1/merged",
+  "lora": "runs/distill-r2/final_adapter",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6216,
+  "pass@20": 0.7938,
+  "status_counts": {
+    "pass": 1206,
+    "fail": 598,
+    "compile_error": 128,
+    "timeout": 2,
+    "no_code": 6
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.03,
+  "generation_seconds": 157.4
+}

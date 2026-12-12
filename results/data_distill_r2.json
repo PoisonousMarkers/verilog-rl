@@ -1,0 +1,13 @@
+{
+  "round": 2,
+  "samples_from": "bloatgen-train,distill-r1-rest,distill-r2-all",
+  "train_problems": 3972,
+  "problems_with_pass": 2448,
+  "rows": 2423,
+  "smaller_candidates": 1679,
+  "smaller_proven": 1449,
+  "target_beats_ref": 254,
+  "target_at_ref": 2100,
+  "target_above_ref": 69,
+  "share_beats_ref": 0.1048
+}

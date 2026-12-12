@@ -1,0 +1,31 @@
+{
+  "tag": "distill1-varea-n20",
+  "problems": 200,
+  "smaller_samples": 91,
+  "smaller_proven": 84,
+  "solved_at_every_n": 66,
+  "n=1": {
+    "pass": 0.33,
+    "size_ratio_mean": 1.0031,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.025,
+    "common_size_ratio_mean": 1.0031,
+    "common_beats_ref": 0.0758
+  },
+  "n=5": {
+    "pass": 0.46,
+    "size_ratio_mean": 1.0056,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.045,
+    "common_size_ratio_mean": 0.9796,
+    "common_beats_ref": 0.1212
+  },
+  "n=20": {
+    "pass": 0.535,
+    "size_ratio_mean": 1.1803,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.08,
+    "common_size_ratio_mean": 0.9659,
+    "common_beats_ref": 0.1364
+  }
+}

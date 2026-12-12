@@ -27,9 +27,13 @@ base-1.5b,VerilogEval-v2 spec-to-rtl,Qwen/Qwen2.5-Coder-1.5B-Instruct,,-1,152,5,
 bloatgen-train,data/bloat_gen.train.jsonl,runs/grpo/merged-best,,-1,1781,8,0.3036,0.4683,pass@8,0.1631,1.0,1.126,1781,4314,1.0,1.126,0.1,,
 bloatgen-val,data/bloat_gen.val.jsonl,runs/grpo/merged-best,,-1,196,8,0.324,0.5,pass@8,0.1543,1.0,1.003,196,507,1.0,1.003,0.071,,
 distill-r1-rest,data/distill_gen_r1.rest.jsonl,runs/grpo/merged-best,,-1,2191,8,0.4719,0.6709,pass@8,0.1105,1.0,0.992,31,34,1.0,1.087,0.029,,
+distill-r2-all,data/distill_gen_r2.all.jsonl,runs/distill-r1/merged,,-1,3972,8,0.4045,0.5821,pass@8,0.1295,1.0,1.096,1812,4536,1.0,1.287,0.11,,
 distill1-val-n20,data/val_rl.clean.jsonl,runs/grpo/merged-best,runs/distill-r1/final_adapter,-1,97,20,0.6304,0.7938,pass@20,0.0727,1.0,1.025,18,109,1.0,0.96,0.147,,
 distill1-varea-n20,data/val_area.jsonl,runs/grpo/merged-best,runs/distill-r1/final_adapter,-1,200,20,0.3317,0.545,pass@20,0.1395,1.0,1.089,200,1323,1.0,1.089,0.069,0.0688,0.0635
 distill1,VerilogEval-v2 spec-to-rtl,runs/grpo/merged-best,runs/distill-r1/final_adapter,-1,152,5,0.2355,0.3684,pass@5,0.1618,1.0,1.028,30,24,1.0,1.055,0.042,,
+distill2-val-n20,data/val_rl.clean.jsonl,runs/distill-r1/merged,runs/distill-r2/final_adapter,-1,97,20,0.6216,0.7938,pass@20,0.066,1.0,1.03,18,107,1.0,0.955,0.14,,
+distill2-varea-n20,data/val_area.jsonl,runs/distill-r1/merged,runs/distill-r2/final_adapter,-1,200,20,0.3395,0.535,pass@20,0.1237,1.0,1.098,200,1352,1.0,1.098,0.07,0.0695,0.0651
+distill2,VerilogEval-v2 spec-to-rtl,runs/distill-r1/merged,runs/distill-r2/final_adapter,-1,152,5,0.2342,0.3355,pass@5,0.1566,1.0,1.019,30,24,1.0,1.078,0.0,,
 rl-100-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-100,100,97,5,0.6,0.7526,pass@5,0.1093,1.0,1.08,18,24,1.0,1.013,0.083,,
 rl-100,VerilogEval-v2 spec-to-rtl,runs/sft/merged,runs/grpo/checkpoint-100,100,152,5,0.2145,0.3684,pass@5,0.1697,1.0,1.065,30,17,1.0,1.35,0.0,,
 rl-200-val,data/val_rl.clean.jsonl,runs/sft/merged,runs/grpo/checkpoint-200,200,97,5,0.6062,0.7423,pass@5,0.0948,1.0,1.083,18,23,1.0,1.014,0.087,,
