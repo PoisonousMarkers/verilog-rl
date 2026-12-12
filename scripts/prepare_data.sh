@@ -6,7 +6,8 @@
 #   data/val_rl.jsonl    -> data/val_rl.clean.jsonl    (rl)
 # Reports land in results/data_check_<name>.json.
 cd "$(dirname "$0")/.."
-if [ -d .git ]; then
+# runs/NO_PULL holds the pull (e.g. while a manual run must not see new code on main).
+if [ -d .git ] && [ ! -f runs/NO_PULL ]; then
   timeout 60 git pull --ff-only -q 2>&1 | head -3 || true
 fi
 source .venv/bin/activate
