@@ -1,6 +1,7 @@
 """Equivalence-checked "% smaller" for an eval: of the passing samples that synthesize smaller than the reference,
-how many are proven equivalent to it (vrl.equiv)? A testbench may not exercise everything, so raw "% smaller" can
-count designs that dropped untested logic.
+how many pass the equivalence check against it (vrl.equiv)? A testbench may not exercise everything, so raw
+"% smaller" can count designs that dropped untested logic. "verified" counts full proofs plus, for designs with
+registers, bounded checks (20 cycles) that induction could not close; the two are reported separately.
 
     python -m scripts.verify_smaller area3-100-opt rl-500-opt-n20
 
@@ -29,7 +30,10 @@ def verify(tag: str, workers: int = 6) -> dict:
     with ThreadPoolExecutor(workers) as ex:
         checks = list(ex.map(lambda s: check_equiv(s["code"], refs[s["name"]]["ref"]), smaller))
     verified = sum(c["equivalent"] for c in checks)
+    # "proven" is a formal proof; "bounded" (designs with registers) only says no difference in the first 20 cycles.
+    full = sum(c["result"] == "proven" for c in checks)
     out = {"tag": tag, "passing": len(passing), "smaller_raw": len(smaller), "smaller_verified": verified,
+           "smaller_full_proof": full, "smaller_bounded_only": verified - full,
            "frac_smaller_raw": round(len(smaller) / len(passing), 4) if passing else None,
            "frac_smaller_verified": round(verified / len(passing), 4) if passing else None,
            "checks": dict(Counter(c["result"] for c in checks))}

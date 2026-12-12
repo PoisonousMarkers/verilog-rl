@@ -121,6 +121,9 @@ def main():
         for r in rows:
             f.write(json.dumps(r) + "\n")
     (out / f"{a.tag}.summary.json").write_text(json.dumps(summary, indent=2))
+    # Per-problem [passes, samples]: small enough to commit, and enough for error bars (scripts/bootstrap_ci.py).
+    (out / f"{a.tag}.counts.json").write_text(json.dumps(
+        {name: [sum(x["status"] == "pass" for x in v), len(v)] for name, v in by.items()}, sort_keys=True))
     print(json.dumps(summary, indent=2))
 
 

@@ -3,9 +3,16 @@
 The testbench follows the VerilogEval v2 convention: top module `tb` instantiates RefModule and TopModule,
 drives random stimulus and prints `Mismatches: N in M samples`.
 """
+import os
 import shutil
 
 import pytest
+
+# On CI a missing simulator or synthesizer must fail the run, not quietly skip most of the suite.
+if os.environ.get("CI"):
+    _missing = [t for t in ("iverilog", "vvp", "yosys") if shutil.which(t) is None]
+    if _missing:
+        raise RuntimeError(f"CI run without {', '.join(_missing)}: the reward-pipeline tests would all be skipped")
 
 needs_iverilog = pytest.mark.skipif(shutil.which("iverilog") is None, reason="Icarus Verilog not installed")
 needs_yosys = pytest.mark.skipif(shutil.which("yosys") is None, reason="Yosys not installed")
