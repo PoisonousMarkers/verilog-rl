@@ -1,0 +1,304 @@
+{
+ "base": {
+  "verilogeval n=5": {
+   "problems": 152,
+   "pass@1": 0.1026,
+   "lo": 0.0697,
+   "hi": 0.1395
+  },
+  "val_rl n=20": {
+   "problems": 97,
+   "pass@1": 0.2067,
+   "lo": 0.1588,
+   "hi": 0.2577
+  },
+  "val_rl twin-free n=20": {
+   "problems": 64,
+   "pass@1": 0.1453,
+   "lo": 0.0945,
+   "hi": 0.2008
+  }
+ },
+ "seeds": {
+  "3407": {
+   "selected_step": "500",
+   "verilogeval n=5": {
+    "sft": {
+     "problems": 152,
+     "pass@1": 0.2013,
+     "lo": 0.1513,
+     "hi": 0.2539
+    },
+    "rl": {
+     "problems": 152,
+     "pass@1": 0.2474,
+     "lo": 0.1895,
+     "hi": 0.3066
+    },
+    "rl-sft": {
+     "problems": 152,
+     "a": 0.2013,
+     "b": 0.2474,
+     "diff": 0.0461,
+     "lo": 0.0145,
+     "hi": 0.0763,
+     "p": 0.0076,
+     "better": 33,
+     "worse": 11,
+     "same": 108
+    }
+   },
+   "verilogeval n=20": {
+    "sft": null,
+    "rl": {
+     "problems": 152,
+     "pass@1": 0.2437,
+     "lo": 0.1888,
+     "hi": 0.3007
+    },
+    "rl-sft": null
+   },
+   "val_rl n=20": {
+    "sft": {
+     "problems": 97,
+     "pass@1": 0.5624,
+     "lo": 0.482,
+     "hi": 0.6402
+    },
+    "rl": {
+     "problems": 97,
+     "pass@1": 0.6206,
+     "lo": 0.5351,
+     "hi": 0.7036
+    },
+    "rl-sft": {
+     "problems": 97,
+     "a": 0.5624,
+     "b": 0.6206,
+     "diff": 0.0582,
+     "lo": 0.0325,
+     "hi": 0.0851,
+     "p": 0.0,
+     "better": 49,
+     "worse": 9,
+     "same": 39
+    }
+   },
+   "val_rl twin-free n=20": {
+    "sft": {
+     "problems": 64,
+     "pass@1": 0.4688,
+     "lo": 0.3703,
+     "hi": 0.5687
+    },
+    "rl": {
+     "problems": 64,
+     "pass@1": 0.5234,
+     "lo": 0.4148,
+     "hi": 0.6312
+    },
+    "rl-sft": {
+     "problems": 64,
+     "a": 0.4688,
+     "b": 0.5234,
+     "diff": 0.0547,
+     "lo": 0.0219,
+     "hi": 0.0883,
+     "p": 0.0018,
+     "better": 34,
+     "worse": 6,
+     "same": 24
+    }
+   }
+  },
+  "1": {
+   "selected_step": "final",
+   "verilogeval n=5": {
+    "sft": {
+     "problems": 152,
+     "pass@1": 0.2039,
+     "lo": 0.1553,
+     "hi": 0.2553
+    },
+    "rl": {
+     "problems": 152,
+     "pass@1": 0.2395,
+     "lo": 0.1842,
+     "hi": 0.2961
+    },
+    "rl-sft": {
+     "problems": 152,
+     "a": 0.2039,
+     "b": 0.2395,
+     "diff": 0.0355,
+     "lo": 0.0066,
+     "hi": 0.0658,
+     "p": 0.0206,
+     "better": 32,
+     "worse": 16,
+     "same": 104
+    }
+   },
+   "verilogeval n=20": {
+    "sft": {
+     "problems": 152,
+     "pass@1": 0.2115,
+     "lo": 0.1641,
+     "hi": 0.2612
+    },
+    "rl": {
+     "problems": 152,
+     "pass@1": 0.2408,
+     "lo": 0.1868,
+     "hi": 0.2977
+    },
+    "rl-sft": {
+     "problems": 152,
+     "a": 0.2115,
+     "b": 0.2408,
+     "diff": 0.0293,
+     "lo": 0.0086,
+     "hi": 0.05,
+     "p": 0.0064,
+     "better": 45,
+     "worse": 26,
+     "same": 81
+    }
+   },
+   "val_rl n=20": {
+    "sft": {
+     "problems": 97,
+     "pass@1": 0.5598,
+     "lo": 0.4804,
+     "hi": 0.6361
+    },
+    "rl": {
+     "problems": 97,
+     "pass@1": 0.6186,
+     "lo": 0.534,
+     "hi": 0.7015
+    },
+    "rl-sft": {
+     "problems": 97,
+     "a": 0.5598,
+     "b": 0.6186,
+     "diff": 0.0588,
+     "lo": 0.0356,
+     "hi": 0.0835,
+     "p": 0.0,
+     "better": 52,
+     "worse": 11,
+     "same": 34
+    }
+   },
+   "val_rl twin-free n=20": {
+    "sft": {
+     "problems": 64,
+     "pass@1": 0.4758,
+     "lo": 0.3781,
+     "hi": 0.575
+    },
+    "rl": {
+     "problems": 64,
+     "pass@1": 0.5203,
+     "lo": 0.4125,
+     "hi": 0.6273
+    },
+    "rl-sft": {
+     "problems": 64,
+     "a": 0.4758,
+     "b": 0.5203,
+     "diff": 0.0445,
+     "lo": 0.0188,
+     "hi": 0.0703,
+     "p": 0.0012,
+     "better": 32,
+     "worse": 8,
+     "same": 24
+    }
+   }
+  }
+ },
+ "summary": {
+  "verilogeval n=5": {
+   "sft": {
+    "mean": 0.2026,
+    "min": 0.2013,
+    "max": 0.2039,
+    "seeds": 2
+   },
+   "rl": {
+    "mean": 0.2434,
+    "min": 0.2395,
+    "max": 0.2474,
+    "seeds": 2
+   },
+   "rl-sft": {
+    "mean": 0.0408,
+    "min": 0.0355,
+    "max": 0.0461,
+    "rl_better_in": "2 of 2"
+   }
+  },
+  "verilogeval n=20": {
+   "sft": {
+    "mean": 0.2115,
+    "min": 0.2115,
+    "max": 0.2115,
+    "seeds": 1
+   },
+   "rl": {
+    "mean": 0.2422,
+    "min": 0.2408,
+    "max": 0.2437,
+    "seeds": 2
+   },
+   "rl-sft": {
+    "mean": 0.0293,
+    "min": 0.0293,
+    "max": 0.0293,
+    "rl_better_in": "1 of 1"
+   }
+  },
+  "val_rl n=20": {
+   "sft": {
+    "mean": 0.5611,
+    "min": 0.5598,
+    "max": 0.5624,
+    "seeds": 2
+   },
+   "rl": {
+    "mean": 0.6196,
+    "min": 0.6186,
+    "max": 0.6206,
+    "seeds": 2
+   },
+   "rl-sft": {
+    "mean": 0.0585,
+    "min": 0.0582,
+    "max": 0.0588,
+    "rl_better_in": "2 of 2"
+   }
+  },
+  "val_rl twin-free n=20": {
+   "sft": {
+    "mean": 0.4723,
+    "min": 0.4688,
+    "max": 0.4758,
+    "seeds": 2
+   },
+   "rl": {
+    "mean": 0.5218,
+    "min": 0.5203,
+    "max": 0.5234,
+    "seeds": 2
+   },
+   "rl-sft": {
+    "mean": 0.0496,
+    "min": 0.0445,
+    "max": 0.0547,
+    "rl_better_in": "2 of 2"
+   }
+  }
+ }
+}

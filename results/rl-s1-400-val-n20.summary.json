@@ -1,0 +1,21 @@
+{
+  "tag": "rl-s1-400-val-n20",
+  "model": "runs/sft-s1/merged",
+  "lora": "runs/grpo-s1/evaluated/step-400",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.616,
+  "pass@20": 0.7835,
+  "status_counts": {
+    "pass": 1195,
+    "fail": 589,
+    "compile_error": 137,
+    "timeout": 3,
+    "no_code": 16
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.038,
+  "generation_seconds": 151.1
+}

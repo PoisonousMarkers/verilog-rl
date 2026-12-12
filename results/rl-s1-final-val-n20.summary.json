@@ -1,0 +1,21 @@
+{
+  "tag": "rl-s1-final-val-n20",
+  "model": "runs/sft-s1/merged",
+  "lora": "runs/grpo-s1/final_adapter",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6186,
+  "pass@20": 0.7938,
+  "status_counts": {
+    "pass": 1200,
+    "fail": 588,
+    "compile_error": 132,
+    "timeout": 6,
+    "no_code": 14
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.034,
+  "generation_seconds": 148.3
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "rl-s1-100-val",
+  "model": "runs/sft-s1/merged",
+  "lora": "runs/grpo-s1/checkpoint-100",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.5856,
+  "pass@5": 0.7216,
+  "status_counts": {
+    "pass": 284,
+    "fail": 139,
+    "compile_error": 60,
+    "no_code": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.035,
+  "generation_seconds": 57.6
+}

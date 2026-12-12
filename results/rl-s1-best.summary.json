@@ -1,0 +1,21 @@
+{
+  "tag": "rl-s1-best",
+  "model": "runs/grpo-s1/merged-best",
+  "lora": null,
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 5,
+  "temperature": 0.8,
+  "pass@1": 0.2395,
+  "pass@5": 0.4013,
+  "status_counts": {
+    "pass": 182,
+    "fail": 444,
+    "compile_error": 111,
+    "no_code": 22,
+    "timeout": 1
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.005,
+  "generation_seconds": 106.3
+}

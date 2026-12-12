@@ -1,0 +1,49 @@
+{
+  "step": "final",
+  "pass@1 n=5": 0.6247,
+  "pass@1 n=20": 0.6186,
+  "compile_errors": 132,
+  "size_ratio_mean": 1.034,
+  "big_size_ratio_mean": 1.0,
+  "big_frac_smaller": 0.082,
+  "adapter": "runs/grpo-s1/final_adapter",
+  "rescored": [
+    {
+      "step": "final",
+      "pass@1 n=5": 0.6247,
+      "pass@1 n=20": 0.6186,
+      "compile_errors": 132,
+      "size_ratio_mean": 1.034,
+      "big_size_ratio_mean": 1.0,
+      "big_frac_smaller": 0.082,
+      "adapter": "runs/grpo-s1/final_adapter"
+    },
+    {
+      "step": "400",
+      "pass@1 n=5": 0.6144,
+      "pass@1 n=20": 0.616,
+      "compile_errors": 137,
+      "size_ratio_mean": 1.038,
+      "big_size_ratio_mean": 1.002,
+      "big_frac_smaller": 0.094,
+      "adapter": "runs/grpo-s1/evaluated/step-400"
+    },
+    {
+      "step": "500",
+      "pass@1 n=5": 0.6268,
+      "pass@1 n=20": 0.6155,
+      "compile_errors": 131,
+      "size_ratio_mean": 1.043,
+      "big_size_ratio_mean": 1.001,
+      "big_frac_smaller": 0.083,
+      "adapter": "runs/grpo-s1/evaluated/step-500"
+    }
+  ],
+  "baseline": {
+    "tag": "sft-s1",
+    "n=5": 0.5588,
+    "n=20": 0.5598
+  },
+  "selection": "validation only; candidates within 1.5 points of the best n=5 pass@1 re-scored at n=20; ties -> fewer compile errors, then earlier step",
+  "merged": "runs/grpo-s1/merged-best"
+}
