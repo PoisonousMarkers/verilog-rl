@@ -4,7 +4,9 @@ correctness: 1.0 if the testbench passes, 0.1 if it compiles but fails, 0.0 othe
 area (week 5): only for passing designs, a bonus for using fewer LUTs+FFs than the reference design,
 clipped to [-area_weight, +area_weight]. Gating on correctness stops the model trading function for size.
 optimization (area stage v3): the prompt includes a correct reference to rewrite smaller; see score_opt.
+dense (FSM round): a failing design also earns for matching more samples than a constant design; see score_dense.
 """
+import hashlib
 import json
 import re
 import threading
@@ -212,6 +214,72 @@ def make_opt_reward_fn(workers: int = 8, bonus_weight: float = 0.5, rank_amount:
         return [r["reward"] + e for r, e in zip(results, extra)]
 
     reward_fn.__name__ = "verilog_opt_reward"
+    return reward_fn
+
+
+_baselines: dict[str, float] = {}
+
+
+def constant_baseline(test: str, ref: str, max_enum_bits: int = 3) -> float:
+    """Best fraction of testbench samples matched by a design whose outputs never change: all zeros, all ones and,
+    when there are at most max_enum_bits output bits, every constant. 0.5 if it cannot be measured. Cached."""
+    key = hashlib.sha1((test + "\0" + ref).encode()).hexdigest()
+    if key in _baselines:
+        return _baselines[key]
+    from dataset.tbgen import read_interface  # needs Yosys; only the dense reward uses it
+    best = None
+    try:
+        itf = read_interface(ref, "RefModule")
+        bits = sum(p.width for p in itf.outputs)
+        values = range(1 << bits) if bits <= max_enum_bits else (0, (1 << bits) - 1)
+        ports = ", ".join(f"{p.direction} [{p.width - 1}:0] {p.name}" for p in itf.ports)
+        outs = ", ".join(p.name for p in itf.outputs)
+        for v in values:
+            s = simulate(f"module TopModule ({ports});\n  assign {{{outs}}} = {bits}'d{v};\nendmodule\n", test, ref)
+            if s.samples:
+                best = max(best or 0.0, 1 - s.mismatches / s.samples)
+    except Exception:  # unreadable interface, Yosys timeout
+        pass
+    _baselines[key] = b = 0.5 if best is None else best
+    return b
+
+
+def score_dense(text: str, test: str, ref: str, span: float = 0.5) -> dict:
+    """Reward with a signal for near-misses.
+
+    pass 1.0; no code or compile error 0; compiles but fails 0.1 + span * max(0, (m - b) / (1 - b)), where m is the
+    fraction of testbench samples that match and b is what the best constant design matches on the same testbench, so
+    tying the outputs off earns nothing extra. A timeout or a missing result line earns 0.1. Always below a pass.
+    """
+    sim = simulate(extract_verilog(text), test, ref)
+    out = {"status": sim.status, "match": None, "baseline": None}
+    if sim.passed:
+        return {**out, "reward": 1.0, "match": 1.0}
+    if sim.status not in ("fail", "timeout"):
+        return {**out, "reward": 0.0}
+    out["reward"] = 0.1
+    if sim.samples:
+        m, b = 1 - sim.mismatches / sim.samples, constant_baseline(test, ref)
+        out.update(match=round(m, 4), baseline=round(b, 4))
+        if b < 1:
+            out["reward"] += span * max(0.0, (m - b) / (1 - b))
+    return out
+
+
+def make_dense_reward_fn(workers: int = 8, log_file: str | None = None):
+    """GRPO reward from score_dense. One JSON line per batch goes to log_file (problem id, status, match, reward)."""
+    pool = ThreadPoolExecutor(max_workers=workers)
+
+    def reward_fn(prompts, completions, test, ref, id=None, **kwargs):
+        res = list(pool.map(score_dense, [_text(c) for c in completions], test, ref))
+        if log_file:
+            ids = id if id is not None else [""] * len(res)
+            with open(log_file, "a") as f:
+                f.write(json.dumps([[i, r["status"], r["match"], r["baseline"], round(r["reward"], 3)]
+                                    for i, r in zip(ids, res)]) + "\n")
+        return [r["reward"] for r in res]
+
+    reward_fn.__name__ = "verilog_dense_reward"
     return reward_fn
 
 

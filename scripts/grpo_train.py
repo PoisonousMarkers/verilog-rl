@@ -32,7 +32,7 @@ from trl import GRPOConfig, GRPOTrainer  # noqa: E402
 
 from vrl.dataset import load_verilogeval  # noqa: E402
 from vrl.prompting import chat_messages  # noqa: E402
-from vrl.reward import make_opt_reward_fn, make_reward_fn  # noqa: E402
+from vrl.reward import make_dense_reward_fn, make_opt_reward_fn, make_reward_fn  # noqa: E402
 
 _STOP_REQUESTED = False
 
@@ -141,9 +141,10 @@ def main():
                     help="vLLM share of VRAM. Windows keeps ~1 GB of the 4060 for the desktop; raise slowly.")
     ap.add_argument("--area-weight", type=float, default=0.0, help="week 5: LUT/FF reward weight (e.g. 0.3)")
     ap.add_argument("--reward-workers", type=int, default=8)
-    ap.add_argument("--reward", choices=["spec", "opt", "opt2"], default="spec",
+    ap.add_argument("--reward", choices=["spec", "opt", "opt2", "dense"], default="spec",
                     help="spec: write from a spec (correctness + --area-weight). opt: rewrite a given correct design "
                          "smaller (data from scripts/make_opt_data.py; see vrl.reward.score_opt)")
+    ap.add_argument("--seed", type=int, default=3407, help="LoRA init, data order and sampling")
     a = ap.parse_args()
     if not (a.smoke or a.data):
         ap.error("give --data or --smoke")
@@ -162,10 +163,10 @@ def main():
     model = FastLanguageModel.get_peft_model(
         model, r=a.lora_rank, lora_alpha=2 * a.lora_rank,
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-        use_gradient_checkpointing="unsloth", random_state=3407,
+        use_gradient_checkpointing="unsloth", random_state=a.seed,
     )
 
-    ds = Dataset.from_list(load_rows(a)).shuffle(seed=3407)
+    ds = Dataset.from_list(load_rows(a)).shuffle(seed=a.seed)
     cfg = GRPOConfig(
         output_dir=str(out), learning_rate=a.lr, lr_scheduler_type="cosine", warmup_ratio=0.05,
         optim="adamw_8bit", weight_decay=0.0, max_grad_norm=0.5,
@@ -173,12 +174,13 @@ def main():
         num_generations=a.num_generations, temperature=1.0,
         max_prompt_length=a.max_prompt_length, max_completion_length=a.max_completion_length,
         max_steps=a.max_steps, save_steps=a.save_steps, save_total_limit=3,
-        logging_steps=1, report_to="none", seed=3407,
+        logging_steps=1, report_to="none", seed=a.seed,
     )
     trainer = GRPOTrainer(
         model=model, processing_class=tok, args=cfg, train_dataset=ds,
         reward_funcs=[make_opt_reward_fn(a.reward_workers, version=2, counts_file="results/opt2_reward_counts.json") if a.reward == "opt2"
                       else make_opt_reward_fn(a.reward_workers) if a.reward == "opt"
+                      else make_dense_reward_fn(a.reward_workers, str(out / "reward_log.jsonl")) if a.reward == "dense"
                       else make_reward_fn(a.area_weight, a.reward_workers)],
         callbacks=[PauseAndStats(parse_deadline(a.stop_at), out / "session_stats.json", a.stop_every)],
     )

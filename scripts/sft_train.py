@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--grad-accum", type=int, default=8)
     ap.add_argument("--lora-rank", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--seed", type=int, default=3407, help="LoRA init, data order, validation split")
     ap.add_argument("--no-merge", action="store_true")
     # Accepted so run_training.sh can pass the same flags to every trainer; SFT does not use them.
     ap.add_argument("--gpu-mem", type=float, default=None)
@@ -72,13 +73,13 @@ def main():
     model = FastLanguageModel.get_peft_model(
         model, r=a.lora_rank, lora_alpha=2 * a.lora_rank,
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-        use_gradient_checkpointing="unsloth", random_state=3407,
+        use_gradient_checkpointing="unsloth", random_state=a.seed,
     )
 
     rows = [json.loads(l) for l in open(a.data) if l.strip()]
-    ds = Dataset.from_list([to_messages(r) for r in rows]).shuffle(seed=3407)
+    ds = Dataset.from_list([to_messages(r) for r in rows]).shuffle(seed=a.seed)
     n_val = max(1, int(len(ds) * a.val_frac)) if len(ds) > 50 else 0
-    split = ds.train_test_split(test_size=n_val, seed=3407) if n_val else {"train": ds, "test": None}
+    split = ds.train_test_split(test_size=n_val, seed=a.seed) if n_val else {"train": ds, "test": None}
     print(f"{len(split['train'])} train rows, {n_val} validation rows", flush=True)
 
     cfg = SFTConfig(
@@ -87,7 +88,7 @@ def main():
         per_device_train_batch_size=a.batch, gradient_accumulation_steps=a.grad_accum,
         num_train_epochs=a.epochs, max_steps=a.max_steps, max_length=a.max_seq,
         eval_strategy="steps" if n_val else "no", eval_steps=a.save_steps * 4, per_device_eval_batch_size=a.batch,
-        save_steps=a.save_steps, save_total_limit=3, logging_steps=5, report_to="none", seed=3407,
+        save_steps=a.save_steps, save_total_limit=3, logging_steps=5, report_to="none", seed=a.seed,
         bf16=torch.cuda.is_bf16_supported(), fp16=not torch.cuda.is_bf16_supported(),
     )
     trainer = SFTTrainer(
