@@ -1,0 +1,1326 @@
+{
+ "note": "see scripts/val_twins.py",
+ "val_rl": {
+  "problems": 97,
+  "with_twin": 33,
+  "twin_in_sft": 28,
+  "twin_in_rl": 20,
+  "clean": 64,
+  "clean_names": [
+   "row2",
+   "row4",
+   "row5",
+   "row6",
+   "row7",
+   "row8",
+   "row10",
+   "row11",
+   "row13",
+   "row14",
+   "row17",
+   "row18",
+   "row21",
+   "row22",
+   "row23",
+   "row24",
+   "row25",
+   "row26",
+   "row28",
+   "row31",
+   "row32",
+   "row33",
+   "row34",
+   "row35",
+   "row36",
+   "row37",
+   "row39",
+   "row40",
+   "row42",
+   "row43",
+   "row44",
+   "row45",
+   "row46",
+   "row47",
+   "row49",
+   "row50",
+   "row52",
+   "row55",
+   "row56",
+   "row57",
+   "row58",
+   "row61",
+   "row62",
+   "row64",
+   "row66",
+   "row67",
+   "row68",
+   "row72",
+   "row73",
+   "row74",
+   "row75",
+   "row76",
+   "row77",
+   "row78",
+   "row79",
+   "row80",
+   "row82",
+   "row84",
+   "row86",
+   "row87",
+   "row90",
+   "row92",
+   "row94",
+   "row96"
+  ],
+  "twins": {
+   "row0": {
+    "id": "verithoughts_17757",
+    "twins": [
+     [
+      "verithoughts_13924",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row1": {
+    "id": "verithoughts_10321",
+    "twins": [
+     [
+      "verithoughts_17164",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row3": {
+    "id": "verithoughts_12169",
+    "twins": [
+     [
+      "verithoughts_16403",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row9": {
+    "id": "verithoughts_17616",
+    "twins": [
+     [
+      "verithoughts_18367",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_15139",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15267",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_12172",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17617",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row12": {
+    "id": "verithoughts_14082",
+    "twins": [
+     [
+      "verithoughts_15727",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16467",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12795",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10583",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_19129",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11248",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10481",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17572",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17389",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_11346",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17884",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row15": {
+    "id": "verithoughts_18952",
+    "twins": [
+     [
+      "verithoughts_12519",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18353",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row16": {
+    "id": "verithoughts_17758",
+    "twins": [
+     [
+      "verithoughts_17497",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12665",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18915",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12969",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row19": {
+    "id": "verithoughts_16470",
+    "twins": [
+     [
+      "verithoughts_13427",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17164",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_18861",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_10471",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_15018",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row20": {
+    "id": "verithoughts_19753",
+    "twins": [
+     [
+      "verithoughts_14534",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14665",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_13563",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_19709",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_19362",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13219",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row27": {
+    "id": "verithoughts_12247",
+    "twins": [
+     [
+      "verithoughts_14813",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row29": {
+    "id": "codev_rl_111198",
+    "twins": [
+     [
+      "codev_rl_154928",
+      "sft",
+      "proven"
+     ],
+     [
+      "codev_rl_84457",
+      "sft",
+      "proven"
+     ],
+     [
+      "codev_rl_124028",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row30": {
+    "id": "verithoughts_18485",
+    "twins": [
+     [
+      "verithoughts_16257",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16926",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row38": {
+    "id": "verithoughts_18604",
+    "twins": [
+     [
+      "verithoughts_17614",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_20093",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11847",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15268",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row41": {
+    "id": "verithoughts_13602",
+    "twins": [
+     [
+      "verithoughts_12748",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row48": {
+    "id": "verithoughts_14121",
+    "twins": [
+     [
+      "verithoughts_11730",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row51": {
+    "id": "verithoughts_13612",
+    "twins": [
+     [
+      "verithoughts_10799",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17227",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row53": {
+    "id": "verithoughts_14301",
+    "twins": [
+     [
+      "verithoughts_14259",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18406",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14931",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16568",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12832",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18084",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17213",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10573",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11308",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16993",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13422",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14815",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15574",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17431",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row54": {
+    "id": "verithoughts_11641",
+    "twins": [
+     [
+      "verithoughts_17614",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_20093",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11847",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15268",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row59": {
+    "id": "verithoughts_18955",
+    "twins": [
+     [
+      "verithoughts_18295",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row60": {
+    "id": "verithoughts_13610",
+    "twins": [
+     [
+      "verithoughts_11509",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16046",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_10523",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_12137",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13588",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13578",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12566",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row63": {
+    "id": "verithoughts_16515",
+    "twins": [
+     [
+      "verithoughts_14259",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18406",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14931",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16568",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12832",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18084",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_17213",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10573",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11308",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16993",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13422",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14815",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15574",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17431",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row65": {
+    "id": "verithoughts_15880",
+    "twins": [
+     [
+      "verithoughts_16375",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18384",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row69": {
+    "id": "verithoughts_11363",
+    "twins": [
+     [
+      "verithoughts_12251",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_19471",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_11242",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row70": {
+    "id": "verithoughts_14549",
+    "twins": [
+     [
+      "verithoughts_14918",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_16394",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18618",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11366",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11642",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row71": {
+    "id": "verithoughts_10593",
+    "twins": [
+     [
+      "verithoughts_17421",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14077",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10994",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_14068",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row81": {
+    "id": "verithoughts_13897",
+    "twins": [
+     [
+      "verithoughts_17067",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18583",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11548",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_13243",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18391",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10430",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12505",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11803",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row83": {
+    "id": "verithoughts_15840",
+    "twins": [
+     [
+      "verithoughts_15029",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_15650",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_15685",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_15577",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11153",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12554",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17515",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_12061",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_11150",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_12741",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_14835",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10299",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_12022",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_10801",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12571",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row85": {
+    "id": "verithoughts_19377",
+    "twins": [
+     [
+      "verithoughts_13062",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row88": {
+    "id": "verithoughts_10423",
+    "twins": [
+     [
+      "verithoughts_10370",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row89": {
+    "id": "verithoughts_10107",
+    "twins": [
+     [
+      "verithoughts_17267",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14667",
+      "sft",
+      "proven"
+     ]
+    ]
+   },
+   "row91": {
+    "id": "verithoughts_13207",
+    "twins": [
+     [
+      "verithoughts_19444",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_18627",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11619",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row93": {
+    "id": "verithoughts_16825",
+    "twins": [
+     [
+      "verithoughts_11635",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12390",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "row95": {
+    "id": "verithoughts_12358",
+    "twins": [
+     [
+      "verithoughts_10779",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_14851",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_11716",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_11384",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13432",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12346",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_10634",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_13136",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_19979",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_12757",
+      "sft",
+      "proven"
+     ],
+     [
+      "verithoughts_15262",
+      "rl",
+      "proven"
+     ]
+    ]
+   }
+  }
+ },
+ "val_area": {
+  "problems": 200,
+  "with_twin": 13,
+  "twin_in_sft": 0,
+  "twin_in_rl": 13,
+  "clean": 187,
+  "clean_names": [
+   "codev_rl_52552",
+   "verithoughts_13665",
+   "codev_rl_31939",
+   "verithoughts_18701",
+   "codev_rl_137112",
+   "verithoughts_13292",
+   "verithoughts_15111",
+   "verithoughts_19414",
+   "verithoughts_11086",
+   "verithoughts_17817",
+   "verithoughts_13805",
+   "verithoughts_11121",
+   "verithoughts_16576",
+   "verithoughts_18888",
+   "verithoughts_19470",
+   "codev_rl_103532",
+   "verithoughts_19882",
+   "verithoughts_19550",
+   "verithoughts_19938",
+   "verithoughts_15123",
+   "verithoughts_12960",
+   "verithoughts_10587",
+   "verithoughts_12740",
+   "verithoughts_12941",
+   "verithoughts_10290",
+   "verithoughts_12736",
+   "verithoughts_19427",
+   "verithoughts_10688",
+   "codev_rl_139857",
+   "verithoughts_15627",
+   "codev_rl_29753",
+   "verithoughts_15527",
+   "codev_rl_6159",
+   "verithoughts_14029",
+   "verithoughts_16176",
+   "codev_rl_43872",
+   "verithoughts_10347",
+   "codev_rl_51808",
+   "codev_rl_157939",
+   "verithoughts_16593",
+   "verithoughts_13469",
+   "verithoughts_18059",
+   "codev_rl_118980",
+   "verithoughts_19198",
+   "verithoughts_12252",
+   "verithoughts_10589",
+   "verithoughts_17040",
+   "verithoughts_15784",
+   "codev_rl_30775",
+   "verithoughts_14616",
+   "codev_rl_45618",
+   "codev_rl_50068",
+   "verithoughts_16100",
+   "verithoughts_11653",
+   "verithoughts_11298",
+   "verithoughts_15127",
+   "verithoughts_18467",
+   "verithoughts_14293",
+   "codev_rl_15088",
+   "verithoughts_14087",
+   "verithoughts_14709",
+   "codev_rl_19785",
+   "verithoughts_14615",
+   "codev_rl_116562",
+   "verithoughts_12522",
+   "codev_rl_72601",
+   "verithoughts_16632",
+   "verithoughts_16183",
+   "verithoughts_19472",
+   "verithoughts_16766",
+   "verithoughts_18598",
+   "verithoughts_11168",
+   "verithoughts_14845",
+   "codev_rl_12369",
+   "verithoughts_14808",
+   "verithoughts_14323",
+   "verithoughts_12455",
+   "verithoughts_10906",
+   "verithoughts_15044",
+   "verithoughts_16476",
+   "verithoughts_19192",
+   "verithoughts_10732",
+   "verithoughts_13380",
+   "verithoughts_17224",
+   "verithoughts_19954",
+   "codev_rl_34449",
+   "verithoughts_11107",
+   "codev_rl_118833",
+   "verithoughts_18087",
+   "codev_rl_26559",
+   "verithoughts_17119",
+   "codev_rl_14134",
+   "codev_rl_43107",
+   "codev_rl_58133",
+   "verithoughts_16315",
+   "codev_rl_16751",
+   "codev_rl_20184",
+   "verithoughts_19089",
+   "codev_rl_77296",
+   "codev_rl_55990",
+   "verithoughts_14202",
+   "verithoughts_11106",
+   "codev_rl_26687",
+   "codev_rl_149076",
+   "verithoughts_14067",
+   "verithoughts_16106",
+   "verithoughts_13364",
+   "codev_rl_80187",
+   "verithoughts_12896",
+   "codev_rl_106178",
+   "codev_rl_14859",
+   "codev_rl_103540",
+   "codev_rl_103233",
+   "codev_rl_11498",
+   "codev_rl_114618",
+   "codev_rl_130351",
+   "verithoughts_10547",
+   "verithoughts_10468",
+   "codev_rl_124602",
+   "codev_rl_70340",
+   "verithoughts_10223",
+   "verithoughts_18543",
+   "verithoughts_12807",
+   "verithoughts_11593",
+   "verithoughts_14731",
+   "verithoughts_11282",
+   "codev_rl_29912",
+   "verithoughts_15168",
+   "codev_rl_26454",
+   "codev_rl_86550",
+   "verithoughts_16453",
+   "codev_rl_59169",
+   "codev_rl_76082",
+   "verithoughts_17203",
+   "codev_rl_116255",
+   "codev_rl_79495",
+   "verithoughts_11805",
+   "codev_rl_18618",
+   "verithoughts_14718",
+   "verithoughts_15790",
+   "codev_rl_49279",
+   "codev_rl_138120",
+   "verithoughts_11205",
+   "verithoughts_17496",
+   "codev_rl_34539",
+   "verithoughts_17045",
+   "verithoughts_19380",
+   "codev_rl_90595",
+   "codev_rl_113142",
+   "verithoughts_18442",
+   "codev_rl_47824",
+   "verithoughts_13777",
+   "codev_rl_129016",
+   "verithoughts_11782",
+   "codev_rl_34014",
+   "verithoughts_18039",
+   "codev_rl_138989",
+   "verithoughts_19644",
+   "verithoughts_10176",
+   "verithoughts_19626",
+   "codev_rl_115887",
+   "verithoughts_19553",
+   "verithoughts_15763",
+   "codev_rl_102767",
+   "verithoughts_12670",
+   "codev_rl_74683",
+   "verithoughts_16436",
+   "codev_rl_38921",
+   "codev_rl_154424",
+   "verithoughts_10144",
+   "verithoughts_15159",
+   "verithoughts_11814",
+   "verithoughts_18906",
+   "verithoughts_18738",
+   "codev_rl_108161",
+   "verithoughts_10267",
+   "codev_rl_85068",
+   "verithoughts_19343",
+   "codev_rl_159393",
+   "codev_rl_146176",
+   "verithoughts_10640",
+   "codev_rl_144419",
+   "codev_rl_153416",
+   "codev_rl_69882",
+   "codev_rl_93715",
+   "verithoughts_13620",
+   "verithoughts_17417"
+  ],
+  "twins": {
+   "verithoughts_13770": {
+    "id": "verithoughts_13770",
+    "twins": [
+     [
+      "verithoughts_10476",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_18602": {
+    "id": "verithoughts_18602",
+    "twins": [
+     [
+      "verithoughts_18491",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_16854": {
+    "id": "verithoughts_16854",
+    "twins": [
+     [
+      "verithoughts_12481",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17382",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_17707": {
+    "id": "verithoughts_17707",
+    "twins": [
+     [
+      "verithoughts_15595",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_17024": {
+    "id": "verithoughts_17024",
+    "twins": [
+     [
+      "verithoughts_14888",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_17585",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "codev_rl_35761": {
+    "id": "codev_rl_35761",
+    "twins": [
+     [
+      "codev_rl_162409",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_15059": {
+    "id": "verithoughts_15059",
+    "twins": [
+     [
+      "verithoughts_20064",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_11111": {
+    "id": "verithoughts_11111",
+    "twins": [
+     [
+      "verithoughts_13388",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_11836": {
+    "id": "verithoughts_11836",
+    "twins": [
+     [
+      "verithoughts_12251",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_19471",
+      "rl",
+      "proven"
+     ],
+     [
+      "verithoughts_11242",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_17250": {
+    "id": "verithoughts_17250",
+    "twins": [
+     [
+      "verithoughts_12817",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "verithoughts_12805": {
+    "id": "verithoughts_12805",
+    "twins": [
+     [
+      "verithoughts_14016",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "codev_rl_109757": {
+    "id": "codev_rl_109757",
+    "twins": [
+     [
+      "codev_rl_81581",
+      "rl",
+      "proven"
+     ]
+    ]
+   },
+   "codev_rl_108313": {
+    "id": "codev_rl_108313",
+    "twins": [
+     [
+      "codev_rl_41072",
+      "rl",
+      "proven"
+     ]
+    ]
+   }
+  }
+ }
+}
