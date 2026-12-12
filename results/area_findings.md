@@ -88,4 +88,5 @@ Round 1 result (results/distill1*.json): correctness held, size did not improve 
 | distill round 1 | 63.0% | 23.6% | 33.2% | 1.089 | 6.9% / 6.4% |
 
 All of these differences are within what resampling would give (no error bars yet; scripts/bootstrap_ci.py).
-The mean size ratio went up, the median stayed 1.0. Round 2 is running.
+The mean size ratio went up, the median stayed 1.0. Round 2 and the error bars are in results/distill_round2.md:
+two rounds did not make single samples smaller.
