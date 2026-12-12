@@ -1,0 +1,21 @@
+{
+  "tag": "bloatgen-val",
+  "model": "runs/grpo/merged-best",
+  "lora": null,
+  "data": "data/bloat_gen.val.jsonl",
+  "problems": 196,
+  "n": 8,
+  "temperature": 0.8,
+  "pass@1": 0.324,
+  "pass@8": 0.5,
+  "status_counts": {
+    "fail": 802,
+    "pass": 508,
+    "compile_error": 242,
+    "no_code": 12,
+    "timeout": 4
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.003,
+  "generation_seconds": 167.0
+}

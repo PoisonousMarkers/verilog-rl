@@ -1,0 +1,29 @@
+{
+  "min_bloat": 0.15,
+  "per_problem": 2,
+  "bloat_share": 0.6,
+  "data/train_rl.bloatmix.jsonl": {
+    "problems": 1781,
+    "samples": 14248,
+    "bloat_bar": 0.05,
+    "problems_with_bloat": 52,
+    "bloat_rows": 78,
+    "not_equivalent_skipped": 25,
+    "too_long": 0,
+    "ref_rows": 52,
+    "rows": 130,
+    "input_over_ref_median": 1.52
+  },
+  "data/val_area.bloat.jsonl": {
+    "problems": 196,
+    "samples": 1568,
+    "bloat_bar": 0.15,
+    "problems_with_bloat": 4,
+    "bloat_rows": 6,
+    "not_equivalent_skipped": 4,
+    "too_long": 0,
+    "ref_rows": 0,
+    "rows": 6,
+    "input_over_ref_median": 2.5294117647058822
+  }
+}

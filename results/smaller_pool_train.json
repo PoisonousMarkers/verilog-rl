@@ -1,0 +1,13 @@
+{
+  "smaller_samples": 412,
+  "checks": {
+    "proven": 341,
+    "counterexample": 56,
+    "error": 14,
+    "timeout": 1
+  },
+  "proven": 341,
+  "problems": 115,
+  "reduction_median": 0.333,
+  "problems_with_ref_size_pass_too": 42
+}

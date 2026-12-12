@@ -1,0 +1,13 @@
+{
+  "data/train_rl.shrink.jsonl": {
+    "shrinkable": 115,
+    "bloat": 78,
+    "ref": 129,
+    "rows": 322
+  },
+  "data/val_area.shrink.jsonl": {
+    "shrinkable": 19,
+    "bloat": 6,
+    "rows": 25
+  }
+}

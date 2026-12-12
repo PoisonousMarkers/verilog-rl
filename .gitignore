@@ -51,3 +51,7 @@ data/*.bloat*.jsonl
 data/*.bloatmix.jsonl
 data/bloat_gen.*.jsonl
 results/bloatgen-*.samples.jsonl
+data/distill_*.jsonl
+data/smaller_pool.*.jsonl
+data/*.shrink.jsonl
+results/distill-r*-rest.samples.jsonl

@@ -1,0 +1,31 @@
+{
+  "tag": "rl-500-varea-n20",
+  "problems": 200,
+  "smaller_samples": 82,
+  "smaller_proven": 79,
+  "solved_at_every_n": 66,
+  "n=1": {
+    "pass": 0.33,
+    "size_ratio_mean": 0.9984,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.015,
+    "common_size_ratio_mean": 0.9984,
+    "common_beats_ref": 0.0455
+  },
+  "n=5": {
+    "pass": 0.445,
+    "size_ratio_mean": 0.9982,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.04,
+    "common_size_ratio_mean": 0.99,
+    "common_beats_ref": 0.0758
+  },
+  "n=20": {
+    "pass": 0.54,
+    "size_ratio_mean": 0.98,
+    "size_ratio_median": 1.0,
+    "beats_ref": 0.085,
+    "common_size_ratio_mean": 0.9771,
+    "common_beats_ref": 0.1364
+  }
+}
