@@ -58,3 +58,6 @@ results/distill-r*-rest.samples.jsonl
 # FSM round: rebuilt by dataset/gen_fsm.py and scripts/make_fsm_data.py (data/val_fsm.jsonl is committed)
 data/fsm_*.jsonl
 data/train_fsm_*.jsonl
+
+# Space bundle written by demo/build_space.sh
+dist/
