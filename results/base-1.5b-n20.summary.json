@@ -1,0 +1,21 @@
+{
+  "tag": "base-1.5b-n20",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "lora": null,
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.0984,
+  "pass@20": 0.3355,
+  "status_counts": {
+    "pass": 299,
+    "fail": 1056,
+    "compile_error": 1632,
+    "no_code": 51,
+    "timeout": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.03,
+  "generation_seconds": 384.2
+}

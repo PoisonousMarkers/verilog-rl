@@ -1,0 +1,21 @@
+{
+  "tag": "rl-s2-best-n20",
+  "model": "runs/grpo-s2/merged-best",
+  "lora": null,
+  "data": "VerilogEval-v2 spec-to-rtl",
+  "problems": 152,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.2421,
+  "pass@20": 0.4737,
+  "status_counts": {
+    "pass": 736,
+    "fail": 1760,
+    "compile_error": 467,
+    "timeout": 4,
+    "no_code": 73
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.008,
+  "generation_seconds": 321.9
+}

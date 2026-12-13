@@ -1,0 +1,21 @@
+{
+  "tag": "sft-s2-val-n20",
+  "model": "runs/sft-s2/merged",
+  "lora": null,
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.5603,
+  "pass@20": 0.7629,
+  "status_counts": {
+    "pass": 1087,
+    "fail": 575,
+    "no_code": 20,
+    "compile_error": 251,
+    "timeout": 7
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.094,
+  "generation_seconds": 150.0
+}

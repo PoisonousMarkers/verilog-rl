@@ -1,0 +1,21 @@
+{
+  "tag": "rl-s2-500-val-n20",
+  "model": "runs/sft-s2/merged",
+  "lora": "runs/grpo-s2/evaluated/step-500",
+  "data": "data/val_rl.clean.jsonl",
+  "problems": 97,
+  "n": 20,
+  "temperature": 0.8,
+  "pass@1": 0.6165,
+  "pass@20": 0.7629,
+  "status_counts": {
+    "pass": 1196,
+    "fail": 622,
+    "compile_error": 110,
+    "no_code": 10,
+    "timeout": 2
+  },
+  "size_ratio_median": 1.0,
+  "size_ratio_mean": 1.082,
+  "generation_seconds": 152.7
+}
