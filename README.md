@@ -2,7 +2,7 @@
 
 [![reward-pipeline](https://github.com/PoisonousMarkers/verilog-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/PoisonousMarkers/verilog-rl/actions/workflows/ci.yml)
 
-**Reinforcement learning that teaches a 1.5B-parameter model to write Verilog that is correct *and* small.**
+**Reinforcement learning that teaches a 1.5B-parameter model to write correct Verilog, on a single 8 GB GPU.**
 
 | pass@1 (chance that one sample is correct) | Base | SFT | SFT + GRPO | Gain from GRPO |
 |---|---:|---:|---:|---|
