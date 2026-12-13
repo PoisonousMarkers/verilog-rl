@@ -4,6 +4,16 @@
 
 **Reinforcement learning that teaches a 1.5B-parameter model to write correct Verilog, on a single 8 GB GPU.**
 
+**[Demo gallery](https://huggingface.co/spaces/PoisonousMarkers/verilog-rl-demo)** (nothing to install) ·
+**[Model weights](https://huggingface.co/PoisonousMarkers/verilog-rl-qwen2.5-coder-1.5b-grpo)** ·
+[run the live demo yourself](demo/README.md)
+
+![The demo: a saturating-adder spec is given to the RL-tuned and the base model; the RL-tuned answer passes 999 of 999 simulated cycles, the base answer does not compile](docs/demo.gif)
+
+The demo gives one spec to the RL-tuned model and to the base model, then simulates and synthesizes both answers.
+Recorded live on a CPU; about 40 seconds of generation are skipped. One example is an anecdote, the table is the
+measurement.
+
 | pass@1 (chance that one sample is correct) | Base | SFT | SFT + GRPO | Gain from GRPO |
 |---|---:|---:|---:|---|
 | **VerilogEval v2**, 152 held-out problems | 10.3%<br>[7.0, 14.0] | 20.9%<br>[16.0, 26.1]<br>seeds 20.1 to 22.1 | **24.1%**<br>[18.7, 29.7]<br>seeds 23.7 to 24.7 | **+3.2 points**<br>[+0.7, +5.7] |
@@ -202,7 +212,8 @@ Windows desktop). Generating all 760 samples took 115 s.
 - [x] State-machine round on synthetic data (no significant gain on VerilogEval; see `results/fsm_round.md`)
 - [ ] Deduplicate the validation set by function in the dataset build
 - [ ] Ablations: group size, compile-reward value, area weight
-- [ ] Release LoRA adapters on the Hugging Face Hub
+- [x] Release the GRPO model (merged weights) on the Hugging Face Hub, with a demo gallery
+- [ ] Release the LoRA adapters and the dataset on the Hugging Face Hub
 - [ ] Web demo: base vs trained model side by side, with simulation and synthesis results
 
 ## Repository layout
