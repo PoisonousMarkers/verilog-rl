@@ -3,13 +3,33 @@
 [![reward-pipeline](https://github.com/PoisonousMarkers/verilog-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/PoisonousMarkers/verilog-rl/actions/workflows/ci.yml)
 
 **Reinforcement learning that teaches a 1.5B-parameter model to write Verilog that is correct *and* small.**
+
+| pass@1 (chance that one sample is correct) | Base | SFT | SFT + GRPO | Gain from GRPO |
+|---|---:|---:|---:|---|
+| **VerilogEval v2**, 152 held-out problems | 10.3%<br>[7.0, 14.0] | 20.9%<br>[16.0, 26.1]<br>seeds 20.1 to 22.1 | **24.1%**<br>[18.7, 29.7]<br>seeds 23.7 to 24.7 | **+3.2 points**<br>[+0.7, +5.7] |
+| **Validation**, 64 twin-free problems | 14.5%<br>[9.5, 20.1] | 47.2%<br>[37.3, 57.2]<br>seeds 46.9 to 47.6 | **52.4%**<br>[41.6, 63.1]<br>seeds 52.0 to 52.7 | **+5.2 points**<br>[+2.3, +7.9] |
+
+Means over three training seeds, with the lowest and highest seed; brackets are 95% bootstrap intervals over problems.
+GRPO beats SFT in all three seeds ([`results/seeds.md`](results/seeds.md)).
+
+![pass@1 for the base model, after SFT and after SFT + GRPO, on VerilogEval and on validation](results/figures/headline.png)
+
+- **Read with care:** GRPO makes right answers more frequent on problems already within reach; it does not solve new ones.
+  Validation problems come from the same source as the training data, so VerilogEval is the harder, fairer test.
+- **What did not work:** training for smaller designs ([`area_findings.md`](results/area_findings.md)) and a
+  state-machine round on synthetic data ([`fsm_round.md`](results/fsm_round.md)).
+- **Full write-up:** [`results/final_results.md`](results/final_results.md).
+
+## Overview
+
 Qwen2.5-Coder-1.5B-Instruct is trained with GRPO, where the reward comes from real EDA tools: Icarus Verilog
 simulates each generated design against a testbench, and Yosys synthesizes passing designs for a Xilinx
 7-series FPGA to count LUTs and flip-flops. The whole loop runs on a single 8 GB RTX 4060
 under WSL2, while the PC stays usable as a desktop.
 
-> **Status:** SFT warm-up and correctness GRPO are done and evaluated. On size ("area"), four reward designs and two
+> **Status:** SFT warm-up and correctness GRPO are done and evaluated, with three training seeds. On size ("area"), four reward designs and two
 > rounds of best-of-n distillation gave no gain; only inference-time search with an equivalence check does.
+> A round on synthetic state machines did not carry over to VerilogEval.
 > Every number below comes from a file in [`results/`](results/); what each one does and does not show is spelled
 > out in [What these numbers do and do not show](#what-these-numbers-do-and-do-not-show).
 
@@ -60,7 +80,8 @@ The full tables, figures and failure analysis are in [`results/final_results.md`
 
 VerilogEval v2, spec-to-RTL, 152 of the 156 problems (the four whose own reference fails on Icarus 12 are left
 out, so these are not directly comparable to numbers published on all 156), n = 5 samples per problem,
-temperature 0.8, top-p 0.95, one training run per row. pass@k uses the unbiased estimator of Chen et al. (2021).
+temperature 0.8, top-p 0.95. This table is the original training run (seed 3407), the model used in all later
+experiments; the means over three seeds are at the top of this page and in [`results/seeds.md`](results/seeds.md). pass@k uses the unbiased estimator of Chen et al. (2021).
 
 | Model | Training | pass@1 (95% interval) | pass@5 | Compile errors |
 |---|---|---:|---:|---:|
@@ -71,11 +92,12 @@ temperature 0.8, top-p 0.95, one training run per row. pass@k uses the unbiased 
 
 Intervals are bootstrap intervals over problems (`scripts/bootstrap_ci.py`, 10,000 resamples). The gain from
 GRPO over SFT, paired on the same problems, is **+4.6 points (95% interval +1.5 to +7.6, p = 0.008)**: 33 problems
-improved, 11 got worse, 108 did not change.
+improved, 11 got worse, 108 did not change. This was the largest gain of the three seeds; the mean is +3.2 (+0.7 to +5.7).
 
 The GRPO checkpoint was chosen on the validation set, not on VerilogEval. On VerilogEval the six evaluated
 checkpoints (steps 100, 200, 300, 400, 500, final) scored 21.5%, 23.6%, 22.9%, 24.1%, 24.7% and 24.5% pass@1, so
-the chosen one also happens to be the best of them; "about 24 to 25%" is the fair reading.
+the chosen one also happens to be the best of them. The two later seeds scored 23.9% and 23.7%, so "about 24%" is the
+fair reading.
 
 Validation (`data/val_rl.jsonl`, 97 problems from the same pool as the training data, n = 20):
 
@@ -93,6 +115,14 @@ column is the honest absolute number. The gain from GRPO is the same size with o
 on VerilogEval did not move and pass@20 on validation did not either. The model did not learn to solve problems
 it could not solve before; it became more reliable on the ones it could. The GRPO run was small: 500 steps of
 2 prompts x 4 samples at learning rate 5e-6, about 1,000 of the 4,172 RL problems, each seen once.
+
+### State machines (a round that did not work)
+
+State machines are the clearest weak spot (34 VerilogEval problems, under 1% solved per sample), and the training data
+held almost none. A further SFT + GRPO round on 2,400 generated state machines raised pass@1 on held-out synthetic ones
+from 0.6% to 11.7%, but on the VerilogEval ones only from 0.6% to 2.5% (n = 20, p = 0.15, not significant), while
+VerilogEval overall fell from 24.4% to 22.0% (p = 0.03). The earlier model was kept. Details:
+[`results/fsm_round.md`](results/fsm_round.md).
 
 ### Size (LUTs + flip-flops)
 
@@ -116,8 +146,9 @@ Size is LUTs + FFs after Yosys `synth_xilinx` for 7-series, on passing designs o
 
 ### What these numbers do and do not show
 
-- **One training run per stage.** The intervals above cover which problems and samples were drawn, not what a
-  second training seed would give. They come from the per-problem counts in `results/<tag>.counts.json`
+- **Three seeds for SFT and correctness GRPO, one for everything else.** The area, distillation and state-machine
+  experiments were each run once. Three seeds show that the main result repeats, not how wide the spread really is. The
+  intervals cover which problems and samples were drawn, not the choice of seed. They come from the per-problem counts in `results/<tag>.counts.json`
   (`python -m scripts.bootstrap_ci diff sft-1.5b rl-500`), so they can be recomputed from this repository.
 - **The validation set overlaps the training pool in function.** The build removes exact and near-duplicate code,
   but 33 of the 97 validation problems still have a functional twin in training (same ports, equivalent
@@ -138,8 +169,9 @@ Size is LUTs + FFs after Yosys `synth_xilinx` for 7-series, on passing designs o
   benchmark problem with renamed ports would get through the behaviour check. A later check with the equivalence
   checker (`scripts/verilogeval_twins.py`, `results/verilogeval_twins.json`) found one VerilogEval problem,
   `Prob022_mux2to1`, with a functional twin in the SFT data, and none for the validation sets.
-- **Where it still fails.** State machines are essentially unsolved (34 VerilogEval problems, under 1% after RL);
-  see [`results/failure_analysis.md`](results/failure_analysis.md).
+- **Where it still fails.** State machines are essentially unsolved (34 VerilogEval problems, under 1% after RL),
+  and a training round aimed at them did not fix it; see [`results/failure_analysis.md`](results/failure_analysis.md) and
+  [`results/fsm_round.md`](results/fsm_round.md).
 - The SFT row on VerilogEval was measured with the adapter on the base model; the GRPO rows with the adapter on
   the merged SFT model. On validation both use the merged model.
 
@@ -166,7 +198,8 @@ Windows desktop). Generating all 760 samples took 115 s.
 - [x] **RL run 2:** correctness + area reward (no size gain; see `results/area_findings.md`)
 - [x] Best-of-n distillation for size (two rounds, no gain; see `results/distill_round2.md`)
 - [x] Error bars for the headline numbers; validation numbers on the twin-free subset
-- [ ] More than one training seed
+- [x] More than one training seed (three; GRPO beats SFT in each, see `results/seeds.md`)
+- [x] State-machine round on synthetic data (no significant gain on VerilogEval; see `results/fsm_round.md`)
 - [ ] Deduplicate the validation set by function in the dataset build
 - [ ] Ablations: group size, compile-reward value, area weight
 - [ ] Release LoRA adapters on the Hugging Face Hub
@@ -189,6 +222,8 @@ Windows desktop). Generating all 760 samples took 115 s.
 | `scripts/promote_best.py` | Picks a GRPO checkpoint on *validation* only (near-ties re-scored at n=20; area stages: smallest designs that keep pass@1) and merges it |
 | `scripts/collect_results.py` | All eval summaries into `results/all_results.csv` and `results/pass_vs_luts.csv` |
 | `scripts/bootstrap_ci.py` | Error bars: pass@1 intervals and paired differences, resampling problems (`results/<tag>.counts.json`) |
+| `scripts/headline.py`, `scripts/fsm_seeds_report.py` | Table and chart at the top of this page (all seeds); numbers behind `results/seeds.md` and `results/fsm_round.md` |
+| `dataset/gen_fsm.py`, `scripts/make_fsm_data.py` | Synthetic state machines with references and testbenches, and the data mixes for that round |
 | `scripts/val_twins.py` | Finds held-out problems with a functional twin in the training pool (`results/val_twins.json`) |
 | `vrl/equiv.py` | Equivalence check against the reference with Yosys: full proof, or bounded (20 cycles) for sequential designs where induction does not close |
 | `scripts/best_of_n.py`, `scripts/verify_smaller.py` | Smallest verified sample out of n; share of "smaller" designs that pass the equivalence check |

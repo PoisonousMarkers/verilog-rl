@@ -9,7 +9,7 @@ Writes results/final_results.md plus
                                % smaller raw / equivalence-checked / full proof
   results/final_best_of_n.csv  best-of-n on val_area, n = 1, 5, 20, beats-reference all checks vs full proof only
   results/final_compute.csv    GPU wall-clock hours per stage and peak VRAM
-  results/figures/headline.png, results/figures/best_of_n.png
+  results/figures/best_of_n.png (the headline chart, over all seeds, comes from scripts/headline.py)
 Everything is computed from files in results/ (counts, samples, summaries, equiv and best_of_n JSONs) and, for the
 compute table, logs/ and runs/ on the training PC.
 """
@@ -23,6 +23,8 @@ from pathlib import Path
 from scripts.bootstrap_ci import load_counts, pass1_ci, subset_names
 
 R = Path("results")
+# Evals of the later FSM and seed rounds, which are not part of the compute table's original stages.
+LATER = re.compile(r"-s[12]\b|vfsm|^(sft-1\.5b|rl-500|base-1\.5b)-n20\.")
 
 
 def summ(tag):
@@ -96,6 +98,8 @@ def compute_rows():
             "area v3 (stopped)": "grpo-area3", "distillation r1": "distill-r1", "distillation r2": "distill-r2"}
     gen = {}
     for f in R.glob("*.summary.json"):
+        if LATER.search(f.name):
+            continue
         s = json.loads(f.read_text())
         gen[s["tag"]] = s.get("generation_seconds") or 0
     out = []
@@ -123,32 +127,11 @@ def write_csv(path, rows):
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 
-def figures(head, bon):
+def figures(bon):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     Path("results/figures").mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
-    labels = ["Base", "SFT", "SFT+GRPO", "+distill r2"]
-    groups = [("VerilogEval v2 (156 → 152 problems, n=5)", "ve"), ("val_rl (97, n=20)", "val"),
-              ("val_rl twin-free (64, n=20)", "val_twinfree")]
-    colors = ["#9aa5b1", "#5b8def", "#1f4fbf", "#7b61c9"]
-    w = 0.2
-    for i, (r, lab, col) in enumerate(zip(head, labels, colors)):
-        xs = [g + (i - 1.5) * w for g in range(len(groups))]
-        ys = [r[f"{k}_pass@1"] * 100 for _, k in groups]
-        lo = [(r[f"{k}_pass@1"] - r[f"{k}_lo"]) * 100 for _, k in groups]
-        hi = [(r[f"{k}_hi"] - r[f"{k}_pass@1"]) * 100 for _, k in groups]
-        ax.bar(xs, ys, w, label=lab, color=col, yerr=[lo, hi], capsize=3, error_kw={"lw": 1})
-    ax.set_xticks(range(len(groups)), [g for g, _ in groups], fontsize=8)
-    ax.set_ylabel("pass@1 (%)")
-    ax.set_title("Qwen2.5-Coder-1.5B on spec-to-RTL: pass@1 with 95% bootstrap intervals", fontsize=10)
-    ax.legend(fontsize=8, frameon=False)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig("results/figures/headline.png")
-    plt.close(fig)
-
     fig, ax = plt.subplots(figsize=(6, 4), dpi=150)
     for model, col in [("rl-500", "#1f4fbf"), ("distill r2", "#7b61c9")]:
         pts = [r for r in bon if r["model"] == model]
@@ -175,7 +158,7 @@ def main():
     write_csv(R / "final_size.csv", size)
     write_csv(R / "final_best_of_n.csv", bon)
     write_csv(R / "final_compute.csv", comp)
-    figures(head, bon)
+    figures(bon)
     for name, rows in (("headline", head), ("size", size), ("best_of_n", bon), ("compute", comp)):
         print("==", name)
         for r in rows:
