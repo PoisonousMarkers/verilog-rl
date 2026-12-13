@@ -20,7 +20,7 @@ generated module passes an Icarus Verilog simulation against a testbench. Traine
 These are merged weights (the "rl-500" checkpoint, picked on a validation set, not on the benchmark).
 
 - Code, data pipeline and full results: [github.com/PoisonousMarkers/verilog-rl](https://github.com/PoisonousMarkers/verilog-rl)
-- Live demo, next to the base model: [PoisonousMarkers/verilog-rl-demo](https://huggingface.co/spaces/PoisonousMarkers/verilog-rl-demo)
+- Demo gallery, next to the base model: [PoisonousMarkers/verilog-rl-demo](https://huggingface.co/spaces/PoisonousMarkers/verilog-rl-demo)
 
 ## Results
 

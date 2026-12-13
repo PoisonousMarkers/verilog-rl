@@ -70,3 +70,16 @@ def test_mock_backend_streams_to_completion():
     b = MockBackend(mock_answers())
     out = list(b.stream(slot_configs()["rl"], BY_ID["lfsr8"].spec, GenParams(), "lfsr8"))
     assert out[-1].endswith("```\n") and len(out) > 2
+
+
+@needs_yosys
+def test_static_page_builds_from_committed_cache(monkeypatch):
+    """The static gallery must render every gallery problem from the committed cache."""
+    monkeypatch.setenv("RL_MODEL", "PoisonousMarkers/verilog-rl-qwen2.5-coder-1.5b-grpo")
+    monkeypatch.delenv("RL_ADAPTER", raising=False)
+    monkeypatch.delenv("VRL_BACKEND", raising=False)
+    import build_static
+    page = build_static.build("satadd8")
+    for e in EXAMPLES:
+        assert f'data-id="{e.id}"' in page
+    assert "Tests pass" in page and "<svg" in page

@@ -80,7 +80,24 @@ RL_ADAPTER=runs/main/checkpoint-800 python demo/precompute.py
 and commit `demo/cache/results.json`. Live greedy runs on gallery problems are added to it as they happen.
 Untick "Use cached results" in Decoding settings to force a live run.
 
-## Deploy to Hugging Face Spaces
+## Static gallery (free hosting)
+
+`build_static.py` turns the gallery cache into one self-contained HTML page: every gallery problem with both
+models' saved answers, drawn with the same cards as the live app. No server and no model, so it can be hosted
+as a free static Hugging Face Space or on GitHub Pages. This is what
+[the public gallery](https://huggingface.co/spaces/PoisonousMarkers/verilog-rl-demo) runs.
+
+```bash
+RL_MODEL=PoisonousMarkers/verilog-rl-qwen2.5-coder-1.5b-grpo python demo/build_static.py   # writes dist/static/
+hf upload PoisonousMarkers/verilog-rl-demo dist/static . --repo-type space
+```
+
+Use the same model variables as for `precompute.py`, because the cache is keyed by weights.
+
+## Deploy the live app to Hugging Face Spaces
+
+As of December 2026, Hugging Face hosts Gradio and Docker Spaces only for PRO accounts (static Spaces are free),
+so the live app needs PRO there, or any other container host.
 
 The Space uses the Docker SDK so Icarus 12 and Yosys 0.33 match the training machine and the numbers in the
 main README.
@@ -114,7 +131,9 @@ docker run -p 7860:7860 verilog-rl-demo
 | `vrl_demo/examples.py` | Gallery problems and reference designs |
 | `vrl_demo/render.py` | HTML cards and Verilog highlighting |
 | `precompute.py` | Fills the gallery cache |
-| `build_space.sh`, `Dockerfile` | Deployment |
+| `build_static.py` | Static gallery page from the cache |
+| `build_space.sh`, `Dockerfile` | Live deployment |
+| `hub/MODEL_CARD.md` | Model card published with the weights |
 
 Tests: `python -m pytest tests/test_demo.py` (CPU, mock model).
 
