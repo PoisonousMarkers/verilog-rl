@@ -20,9 +20,28 @@ results/figures/. pass@1 intervals: 95% bootstrap over problems (scripts/bootstr
 * **Best-of-n is an oracle search.** Picking the smallest passing design uses the problem's testbench and its
   reference (for the equivalence check), so it shows what the samples contain, not what a user without a
   reference can do.
+* **Seeds.** SFT and correctness GRPO were run with three seeds; the area, distillation and state-machine experiments with
+  one each.
 * VerilogEval: 152 of the 156 spec-to-rtl problems ran in our harness.
 
 ## (a) Headline: correctness
+
+### Over three training seeds
+
+| pass@1 | Base | SFT | SFT + GRPO | gain (paired) |
+|---|---|---|---|---|
+| VerilogEval, n=5 | 10.3% [7.0, 14.0] | 20.9% [16.0, 26.1], seeds 20.1 to 22.1 | **24.1% [18.7, 29.7]**, seeds 23.7 to 24.7 | +3.2 pt [+0.7, +5.7], p=0.014 |
+| VerilogEval, n=20 | 9.8% [6.8, 13.2] | 21.2% [16.5, 26.2], seeds 20.7 to 21.7 | **24.2% [18.8, 29.9]**, seeds 24.1 to 24.4 | +3.0 pt [+1.3, +4.8], p<0.001 |
+| val_rl, n=20 (97) | 20.7% [15.9, 25.8] | 56.1% [48.1, 63.8], seeds 56.0 to 56.2 | **61.9% [53.5, 70.2]**, seeds 61.9 to 62.1 | +5.9 pt [+3.7, +8.1], p<0.001 |
+| val_rl twin-free, n=20 (64) | 14.5% [9.5, 20.1] | 47.2% [37.3, 57.2], seeds 46.9 to 47.6 | **52.4% [41.6, 63.1]**, seeds 52.0 to 52.7 | +5.2 pt [+2.3, +7.9], p=0.001 |
+
+Means over seeds 3407, 1 and 2; intervals are bootstrap over problems of the seed-averaged pass rate. GRPO beats SFT in
+3 of 3 seeds on each row. One of the per-seed gains is not significant by itself (seed 2, VerilogEval at n=5: +1.6,
+p=0.27). Per-seed tables: results/seeds.md. Chart and numbers: scripts/headline.py, results/headline_seeds.json.
+
+![headline](figures/headline.png)
+
+### The original run (seed 3407), used in all later experiments
 
 | model | VerilogEval pass@1 (n=5) | VerilogEval pass@5 | val_rl pass@1 (n=20) | val_rl twin-free pass@1 (64) |
 |---|---|---:|---|---|
@@ -36,8 +55,6 @@ Paired differences (same problems): GRPO vs SFT +4.6 pt on VerilogEval [+1.5, +7
 either set. GRPO raised pass@1 but not pass@5/pass@20 (VerilogEval pass@5 37.5% -> 37.5%; val_rl pass@20 78.4% ->
 77.3%): it made correct answers more likely, not new problems solvable. Failure breakdown:
 results/failure_analysis.md.
-
-![headline](figures/headline.png)
 
 ## (b) Design size on val_area (n=20; 200 problems, reference >= 16 LUTs+FFs)
 
@@ -93,3 +110,24 @@ About 8.4 GPU hours of training plus generation on one RTX 4060. Training hours 
 from the logs (model loading included); eval hours are vLLM generation time only (simulation and synthesis run on
 the CPU on top of that). The trainer's own peak is under 5 GB; vLLM pre-allocates half the card (GPU_MEM=0.5), and
 the whole-card peak measured with 8 generations at maximum prompt length was 7.6 of 8.2 GB.
+
+The table covers the original stages only. The two extra seeds and the state-machine round came later and are not in it.
+
+## (e) State-machine round (one seed)
+
+VerilogEval's 34 state-machine problems are almost unsolved, and the training data held almost no state machines
+(results/fsm_diagnosis.md). A further round from rl-500 used 2,400 generated machines: SFT (1,200 machines + 600 original
+rows), then 400 GRPO steps with a reward for partly matching outputs. pass@1, n=20:
+
+| set | rl-500 | FSM model (step 300) | difference (paired) |
+|---|---:|---:|---|
+| synthetic FSMs, held out (200) | 0.6% | 11.7% | +11.1 pt [+7.8, +14.6], p<0.001 |
+| VerilogEval FSM (34) | 0.6% | 2.5% | +1.9 pt [-0.4, +4.9], p=0.15 |
+| VerilogEval, the rest (118) | 31.2% | 27.6% | -3.6 pt [-6.1, -1.1], p=0.005 |
+| VerilogEval, all (152) | 24.4% | 22.0% | -2.4 pt [-4.5, -0.3], p=0.026 |
+| val_rl (97) | 62.1% | 57.4% | -4.7 pt [-7.9, -1.3], p=0.007 |
+
+It did not work: the model learned to copy transitions that the spec spells out, this did not carry over to the benchmark
+significantly, and the SFT stage undid GRPO's earlier gain on ordinary problems. No checkpoint met the rule of staying
+within 1.5 points of rl-500 on val_rl; step 300 is the fallback fixed before training. rl-500 stays the best model. Full
+write-up: results/fsm_round.md.

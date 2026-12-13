@@ -1,8 +1,8 @@
 # Training seeds: does the result repeat?
 
-**Yes.** SFT and correctness GRPO were rerun from scratch with two more seeds. GRPO beats SFT in all three, on every
-metric. On VerilogEval the three GRPO models score 23.7% to 24.7% pass@1 (mean 24.1%); on validation they are within 0.2
-points of each other.
+**Yes.** SFT and correctness GRPO were rerun from scratch with two more seeds. GRPO has the
+higher pass@1 in all three, on every set below. On VerilogEval the three GRPO models score 23.7% to 24.7% (mean 24.1%); on
+the 97 validation problems they are within 0.2 points of each other.
 
 Same data, settings, 600 GRPO steps and selection rule (validation only) each time; only `--seed` changes, in both stages,
 and each GRPO run starts from its own seed's SFT model. 3407 is the original run. Numbers: results/seeds.json
